@@ -1,6 +1,20 @@
 import axios from 'axios';
 
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5001/api';
+// Get API URL from localStorage settings or environment variable
+const getApiUrl = () => {
+  const apiMode = localStorage.getItem('apiMode') || 'production';
+  const customUrl = localStorage.getItem('customApiUrl');
+
+  const API_URLS = {
+    production: 'https://linkedinautopost-6ppow.ondigitalocean.app/api',
+    local: 'http://localhost:5001/api',
+    custom: customUrl || 'http://localhost:5001/api',
+  };
+
+  return API_URLS[apiMode] || process.env.REACT_APP_API_URL || API_URLS.production;
+};
+
+const API_URL = getApiUrl();
 
 const api = axios.create({
   baseURL: API_URL,

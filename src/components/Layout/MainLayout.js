@@ -29,6 +29,7 @@ import {
   Brightness4,
   Brightness7,
   CardMembership,
+  Settings as SettingsIcon,
 } from '@mui/icons-material';
 import LinkedInConnectModal from '../LinkedInConnectModal';
 import { linkedInAPI } from '../../services/linkedInService';
@@ -53,6 +54,7 @@ const MainLayout = ({ children }) => {
     { text: 'Ideas', icon: <LightbulbOutlined />, path: '/ideas' },
     { text: 'Favorites', icon: <StarOutline />, path: '/favorites' },
     { text: 'Subscriptions', icon: <CardMembership />, path: '/subscriptions' },
+    { text: 'Settings', icon: <SettingsIcon />, path: '/settings' },
     { text: 'Recycle Bin', icon: <Delete />, path: '/recycle-bin' },
   ];
 

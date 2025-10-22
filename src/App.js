@@ -10,6 +10,7 @@ import Dashboard from './pages/Dashboard';
 import Ideas from './pages/Ideas';
 import RecycleBin from './pages/RecycleBin';
 import Subscriptions from './pages/Subscriptions';
+import Settings from './pages/Settings';
 import ProtectedRoute from './components/ProtectedRoute';
 
 function App() {
@@ -60,6 +61,14 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <Subscriptions />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/settings"
+                element={
+                  <ProtectedRoute>
+                    <Settings />
                   </ProtectedRoute>
                 }
               />
