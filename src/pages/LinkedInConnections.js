@@ -38,6 +38,26 @@ const LinkedInConnections = () => {
 
   useEffect(() => {
     fetchConnections();
+    
+    // Check for OAuth callback status in URL
+    const params = new URLSearchParams(window.location.search);
+    const linkedinStatus = params.get('linkedin');
+    const errorParam = params.get('error');
+    
+    if (linkedinStatus === 'connected') {
+      setSuccess('LinkedIn account connected successfully!');
+      // Clear URL params
+      window.history.replaceState({}, document.title, window.location.pathname);
+    } else if (errorParam) {
+      const errorMessages = {
+        'no_code': 'LinkedIn authorization failed - no code received',
+        'user_not_found': 'User not found. Please try logging in again.',
+        'callback_failed': 'LinkedIn connection failed. Please try again.'
+      };
+      setError(errorMessages[errorParam] || 'An error occurred while connecting to LinkedIn');
+      // Clear URL params
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
   }, []);
 
   const fetchConnections = async () => {

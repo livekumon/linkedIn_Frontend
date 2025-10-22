@@ -154,15 +154,23 @@ const Subscriptions = () => {
   ];
 
   const handleSelectPlan = (plan) => {
-    if (plan.name === 'Enterprise' || !plan.price || plan.price === 0) {
-      // Redirect to contact page or show contact modal for enterprise/free plans
+    const planName = plan.name?.toLowerCase();
+    
+    // Handle Enterprise plan
+    if (planName === 'enterprise') {
       window.location.href = 'mailto:support@linkedinai.com?subject=Enterprise Plan Inquiry';
-    } else {
-      // Open PayPal payment dialog
-      setSelectedPlan(plan);
-      setPaymentDialogOpen(true);
-      setPaymentError('');
+      return;
     }
+    
+    // Handle Free plan (no payment needed)
+    if (planName === 'free' || plan.price === 0) {
+      return; // Free plan is already the default
+    }
+    
+    // Open PayPal payment dialog for paid plans
+    setSelectedPlan(plan);
+    setPaymentDialogOpen(true);
+    setPaymentError('');
   };
 
   const handleClosePaymentDialog = () => {
@@ -245,40 +253,41 @@ const Subscriptions = () => {
           ) : (
             <>
               {/* Header */}
-              <Box sx={{ textAlign: 'center', mb: 6 }}>
+              <Box sx={{ textAlign: 'center', mb: 4 }}>
             <Typography
-              variant="h3"
+              variant="h4"
               sx={{
                 fontWeight: 700,
-                mb: 2,
-                background: 'linear-gradient(135deg, #0077B5 0%, #00A3E0 100%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
+                mb: 1,
+                color: 'text.primary',
               }}
             >
-              Simple, One-Time Pricing
+              Choose Your Plan
             </Typography>
-            <Typography variant="h6" color="text.secondary" sx={{ maxWidth: 600, mx: 'auto' }}>
-              Pay once, get AI-generated articles. No subscriptions, no recurring fees.
+            <Typography variant="body1" color="text.secondary" sx={{ maxWidth: 600, mx: 'auto' }}>
+              One-time payment • Instant credits • No subscriptions
             </Typography>
           </Box>
 
               {/* Pricing Cards */}
-              <Grid container spacing={3} sx={{ mb: 4 }}>
-                {plans.map((plan) => (
+              <Grid container spacing={3} sx={{ mb: 4, justifyContent: 'center' }}>
+                {plans.map((plan, planIndex) => (
                   <Grid size={{ xs: 12, sm: 6, md: 3 }} key={plan._id}>
                 <Card
                   sx={{
-                    height: '100%',
+                    height: '450px',
                     display: 'flex',
                     flexDirection: 'column',
                     position: 'relative',
                     border: plan.highlighted ? 2 : 1,
                     borderColor: plan.highlighted ? 'primary.main' : 'divider',
+                    borderRadius: 2,
                     transition: 'all 0.3s ease',
+                    bgcolor: plan.highlighted ? 'rgba(0, 119, 181, 0.02)' : 'background.paper',
                     '&:hover': {
-                      transform: 'translateY(-8px)',
-                      boxShadow: 6,
+                      transform: 'translateY(-4px)',
+                      boxShadow: plan.highlighted ? 8 : 4,
+                      borderColor: 'primary.main',
                     },
                   }}
                   >
@@ -287,9 +296,8 @@ const Subscriptions = () => {
                     <Box
                       sx={{
                         position: 'absolute',
-                        top: -12,
-                        left: '50%',
-                        transform: 'translateX(-50%)',
+                        top: 16,
+                        right: 16,
                       }}
                     >
                       <Chip
@@ -297,8 +305,9 @@ const Subscriptions = () => {
                         color="warning"
                         size="small"
                         sx={{
-                          fontWeight: 600,
-                          fontSize: '0.75rem',
+                          fontWeight: 700,
+                          fontSize: '0.7rem',
+                          height: 24,
                         }}
                       />
                     </Box>
@@ -309,15 +318,15 @@ const Subscriptions = () => {
                       flexGrow: 1,
                       display: 'flex',
                       flexDirection: 'column',
-                      p: 3,
+                      p: 2.5,
                     }}
                   >
                     {/* Plan Name */}
                     <Typography
-                      variant="h5"
+                      variant="h6"
                       sx={{
                         fontWeight: 700,
-                        mb: 1,
+                        mb: 1.5,
                         textAlign: 'center',
                         color: 'text.primary',
                       }}
@@ -326,87 +335,163 @@ const Subscriptions = () => {
                     </Typography>
 
                     {/* Price */}
-                    <Box sx={{ textAlign: 'center', mb: 3 }}>
+                    <Box sx={{ textAlign: 'center', mb: 2 }}>
                       <Typography
                         variant="h3"
                         sx={{
-                          fontWeight: 700,
+                          fontWeight: 800,
                           color: 'primary.main',
+                          mb: 0.5,
                         }}
                       >
-                        {plan.name === 'Enterprise' || plan.price === 0 || plan.price === null || plan.price === undefined 
-                          ? 'Contact Us' 
-                          : `$${plan.price}`}
+                        {(() => {
+                          const planName = plan.name?.toLowerCase();
+                          if (planName === 'free') return 'Free';
+                          if (planName === 'enterprise') return 'Custom';
+                          if (plan.price === null || plan.price === undefined) return 'Custom';
+                          return `$${plan.price}`;
+                        })()}
                       </Typography>
-                      {plan.price > 0 && (
-                        <Typography
-                          variant="body2"
-                          color="text.secondary"
-                        >
-                          One-time payment
-                        </Typography>
-                      )}
-                    </Box>
-
-                    <Divider sx={{ mb: 2 }} />
-
-                    {/* Key Stats */}
-                    <Box sx={{ mb: 2, textAlign: 'center' }}>
-                      <Chip
-                        label={plan.isUnlimited ? 'Unlimited' : `${plan.aiArticleCredits} Articles`}
+                      <Chip 
+                        label={plan.isUnlimited ? 'Unlimited Articles' : `${plan.aiArticleCredits} AI Articles`}
                         color="primary"
-                        sx={{
-                          fontWeight: 700,
-                          fontSize: '0.875rem',
-                          py: 2,
-                          px: 1,
-                        }}
+                        size="small"
+                        sx={{ fontWeight: 600 }}
                       />
-                      <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>
-                        AI-Generated Articles
-                      </Typography>
                     </Box>
 
                     <Divider sx={{ mb: 2 }} />
 
                     {/* Features */}
-                    <List dense sx={{ flexGrow: 1, mb: 2 }}>
-                      {(Array.isArray(plan.features) ? plan.features : []).map((feature, index) => (
-                        <ListItem key={index} sx={{ px: 0, py: 0.5 }}>
-                          <ListItemIcon sx={{ minWidth: 32 }}>
-                            <CheckCircle
-                              sx={{
-                                fontSize: 18,
-                                color: 'success.main',
-                              }}
-                            />
-                          </ListItemIcon>
-                          <ListItemText
-                            primary={typeof feature === 'string' ? feature : feature.name}
-                            primaryTypographyProps={{
-                              variant: 'body2',
-                              color: 'text.secondary',
-                            }}
-                          />
-                        </ListItem>
-                      ))}
-                    </List>
+                    <Box sx={{ flexGrow: 1, mb: 2 }}>
+                      {(() => {
+                        const planName = plan.name?.toLowerCase();
+                        const currentIndex = planIndex;
+                        
+                        // Get features from previous plans to exclude
+                        const previousPlanFeatures = new Set();
+                        if (currentIndex > 0) {
+                          for (let i = 0; i < currentIndex; i++) {
+                            const prevPlan = plans[i];
+                            if (Array.isArray(prevPlan.features)) {
+                              prevPlan.features.forEach(f => {
+                                const featureId = typeof f === 'string' ? f : (f._id || f.name);
+                                previousPlanFeatures.add(featureId);
+                              });
+                            }
+                          }
+                        }
+                        
+                        // Filter to only NEW features for this tier
+                        const newFeatures = (Array.isArray(plan.features) ? plan.features : []).filter(f => {
+                          const featureId = typeof f === 'string' ? f : (f._id || f.name);
+                          return !previousPlanFeatures.has(featureId);
+                        });
+                        
+                        // Show inheritance message
+                        const inheritanceMap = {
+                          'starter': 'Free',
+                          'pro': 'Starter',
+                          'enterprise': 'Pro'
+                        };
+                        
+                        return (
+                          <List dense>
+                            {inheritanceMap[planName] && (
+                              <ListItem sx={{ px: 0, py: 0.5 }}>
+                                <ListItemIcon sx={{ minWidth: 32 }}>
+                                  <CheckCircle sx={{ fontSize: 18, color: 'primary.main' }} />
+                                </ListItemIcon>
+                                <ListItemText
+                                  primary={`All ${inheritanceMap[planName]} features`}
+                                  primaryTypographyProps={{
+                                    variant: 'body2',
+                                    fontWeight: 600,
+                                    color: 'primary.main',
+                                    sx: { fontSize: '0.85rem' }
+                                  }}
+                                />
+                              </ListItem>
+                            )}
+                            
+                            {/* Show only new features (limit to 5) */}
+                            {newFeatures.slice(0, 5).map((feature, idx) => (
+                              <ListItem key={idx} sx={{ px: 0, py: 0.5 }}>
+                                <ListItemIcon sx={{ minWidth: 32 }}>
+                                  <CheckCircle sx={{ fontSize: 18, color: 'success.main' }} />
+                                </ListItemIcon>
+                                <ListItemText
+                                  primary={typeof feature === 'string' ? feature : feature.name}
+                                  primaryTypographyProps={{
+                                    variant: 'body2',
+                                    color: 'text.secondary',
+                                    sx: { fontSize: '0.85rem', lineHeight: 1.4 }
+                                  }}
+                                />
+                              </ListItem>
+                            ))}
+                            {newFeatures.length > 5 && (
+                              <ListItem sx={{ px: 0, py: 0.25 }}>
+                                <ListItemText
+                                  primary={`+ ${newFeatures.length - 5} more features`}
+                                  primaryTypographyProps={{
+                                    variant: 'caption',
+                                    color: 'text.secondary',
+                                    sx: { fontStyle: 'italic' }
+                                  }}
+                                />
+                              </ListItem>
+                            )}
+                          </List>
+                        );
+                      })()}
+                    </Box>
 
                     {/* Button */}
                     <Button
-                      variant={plan.metadata?.buttonVariant || 'contained'}
-                      color="primary"
+                      variant={(() => {
+                        const isCurrentPlan = userPlanInfo?.currentPlan?._id === plan._id || 
+                                            userPlanInfo?.currentPlan?.name?.toLowerCase() === plan.name?.toLowerCase();
+                        if (isCurrentPlan) return 'contained';
+                        return plan.highlighted ? 'contained' : 'outlined';
+                      })()}
+                      color={(() => {
+                        const isCurrentPlan = userPlanInfo?.currentPlan?._id === plan._id || 
+                                            userPlanInfo?.currentPlan?.name?.toLowerCase() === plan.name?.toLowerCase();
+                        if (isCurrentPlan) return 'success';
+                        return 'primary';
+                      })()}
                       fullWidth
                       size="large"
                       onClick={() => handleSelectPlan(plan)}
-                      disabled={plan.price === 0 || plan.disabled}
+                      disabled={(() => {
+                        const isCurrentPlan = userPlanInfo?.currentPlan?._id === plan._id || 
+                                            userPlanInfo?.currentPlan?.name?.toLowerCase() === plan.name?.toLowerCase();
+                        return isCurrentPlan;
+                      })()}
                       sx={{
                         mt: 'auto',
                         py: 1.5,
-                        fontWeight: 600,
+                        fontWeight: 700,
+                        fontSize: '0.9rem',
+                        borderRadius: 2,
+                        whiteSpace: 'nowrap',
+                        ...((plan.highlighted && !(userPlanInfo?.currentPlan?._id === plan._id || 
+                          userPlanInfo?.currentPlan?.name?.toLowerCase() === plan.name?.toLowerCase())) && {
+                          background: 'linear-gradient(135deg, #0077B5 0%, #00A3E0 100%)',
+                          boxShadow: '0 4px 12px rgba(0, 119, 181, 0.3)',
+                        }),
                       }}
                     >
-                      {plan.metadata?.buttonText || 'Get Started'}
+                      {(() => {
+                        const isCurrentPlan = userPlanInfo?.currentPlan?._id === plan._id || 
+                                            userPlanInfo?.currentPlan?.name?.toLowerCase() === plan.name?.toLowerCase();
+                        const planName = plan.name?.toLowerCase();
+                        
+                        if (isCurrentPlan) return 'Current Plan';
+                        if (planName === 'enterprise') return 'Contact Us';
+                        return 'Get Started';
+                      })()}
                     </Button>
                   </CardContent>
                 </Card>
@@ -414,55 +499,57 @@ const Subscriptions = () => {
                 ))}
               </Grid>
 
-              {/* Additional Info */}
-          <Box
-            sx={{
-              mt: 6,
-              p: 3,
-              bgcolor: 'background.paper',
-              borderRadius: 2,
-              border: 1,
-              borderColor: 'divider',
-            }}
-          >
-            <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
+              {/* FAQ Section */}
+          <Box sx={{ mt: 8, maxWidth: 900, mx: 'auto' }}>
+            <Typography
+              variant="h5"
+              sx={{ fontWeight: 700, textAlign: 'center', mb: 4 }}
+            >
               Frequently Asked Questions
             </Typography>
             <Grid container spacing={3}>
               <Grid size={{ xs: 12, md: 6 }}>
-                <Typography variant="body2" sx={{ fontWeight: 600, mb: 1 }}>
-                  How does the pricing work?
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Pay once and get a specific number of AI-generated articles. No subscriptions or recurring charges.
-                </Typography>
+                <Box sx={{ p: 2.5, borderLeft: 3, borderColor: 'primary.main', bgcolor: 'action.hover', borderRadius: 1 }}>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>
+                    How does the pricing work?
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    Pay once and get a specific number of AI-generated articles. No subscriptions or recurring charges.
+                  </Typography>
+                </Box>
               </Grid>
               <Grid size={{ xs: 12, md: 6 }}>
-                <Typography variant="body2" sx={{ fontWeight: 600, mb: 1 }}>
-                  What happens when I run out of articles?
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Simply purchase another plan to get more AI-generated articles. Your previous articles remain accessible.
-                </Typography>
+                <Box sx={{ p: 2.5, borderLeft: 3, borderColor: 'primary.main', bgcolor: 'action.hover', borderRadius: 1 }}>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>
+                    What happens when I run out of articles?
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    Simply purchase another plan to get more AI-generated articles. Your previous articles remain accessible.
+                  </Typography>
+                </Box>
               </Grid>
               <Grid size={{ xs: 12, md: 6 }}>
-                <Typography variant="body2" sx={{ fontWeight: 600, mb: 1 }}>
-                  Can I publish more than the AI limit?
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Yes! You can manually create and publish unlimited posts. The limit is only for AI-generated content.
-                </Typography>
+                <Box sx={{ p: 2.5, borderLeft: 3, borderColor: 'primary.main', bgcolor: 'action.hover', borderRadius: 1 }}>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>
+                    Can I publish more than the AI limit?
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    Yes! You can manually create and publish unlimited posts. The limit is only for AI-generated content.
+                  </Typography>
+                </Box>
               </Grid>
               <Grid size={{ xs: 12, md: 6 }}>
-                <Typography variant="body2" sx={{ fontWeight: 600, mb: 1 }}>
-                  What's included in Enterprise?
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Enterprise plans are customized to your needs. Contact us to discuss unlimited articles, team features, and more.
-                </Typography>
+                <Box sx={{ p: 2.5, borderLeft: 3, borderColor: 'primary.main', bgcolor: 'action.hover', borderRadius: 1 }}>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1 }}>
+                    What's included in Enterprise?
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    Enterprise plans are customized to your needs. Contact us to discuss unlimited articles, team features, and more.
+                  </Typography>
+                </Box>
               </Grid>
-              </Grid>
-            </Box>
+            </Grid>
+          </Box>
           </>
           )}
         </Box>

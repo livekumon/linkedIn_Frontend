@@ -33,9 +33,11 @@ import {
   History,
   Send,
   Schedule as ScheduleIcon,
+  Tag,
 } from '@mui/icons-material';
 import { geminiAPI } from '../services/geminiService';
 import { linkedInPostAPI } from '../services/linkedInPostService';
+import { tagSetAPI } from '../services/tagSetService';
 
 const ArticleGeneratorModal = ({ open, onClose, idea, onGenerate, onPost, onSchedule }) => {
   const [loading, setLoading] = useState(false);
@@ -49,12 +51,35 @@ const ArticleGeneratorModal = ({ open, onClose, idea, onGenerate, onPost, onSche
   const [scheduleDialogOpen, setScheduleDialogOpen] = useState(false);
   const [scheduledDateTime, setScheduledDateTime] = useState('');
   const [includeSources, setIncludeSources] = useState(false);
+  const [tagSets, setTagSets] = useState([]);
+  const [selectedTagSet, setSelectedTagSet] = useState('');
+  const [hasPro, setHasPro] = useState(false);
 
   useEffect(() => {
     if (open && idea) {
       fetchVersions();
+      fetchTagSets();
     }
   }, [open, idea]);
+
+  const fetchTagSets = async () => {
+    try {
+      const [tagSetsRes, defaultRes] = await Promise.all([
+        tagSetAPI.getAllTagSets(),
+        tagSetAPI.getDefaultTagSet()
+      ]);
+      
+      setTagSets(tagSetsRes.data.data.tagSets || []);
+      setHasPro(tagSetsRes.data.data.hasPro || false);
+      
+      // Pre-select default tagset if available
+      if (defaultRes.data.data.hasPro && defaultRes.data.data.tagSet) {
+        setSelectedTagSet(defaultRes.data.data.tagSet._id);
+      }
+    } catch (err) {
+      console.error('Failed to fetch tagsets:', err);
+    }
+  };
 
   const fetchVersions = async () => {
     if (!idea) return;
@@ -110,6 +135,39 @@ const ArticleGeneratorModal = ({ open, onClose, idea, onGenerate, onPost, onSche
     navigator.clipboard.writeText(article);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleAppendTagSet = async () => {
+    if (!selectedTagSet || !article) return;
+
+    const tagSet = tagSets.find(ts => ts._id === selectedTagSet);
+    if (!tagSet) return;
+
+    // Build the tags string
+    const hashtagsText = tagSet.hashtags && tagSet.hashtags.length > 0 
+      ? '\n\n' + tagSet.hashtags.join(' ') 
+      : '';
+    const mentionsText = tagSet.mentions && tagSet.mentions.length > 0 
+      ? '\n' + tagSet.mentions.join(' ') 
+      : '';
+
+    const updatedArticle = article + hashtagsText + mentionsText;
+    setArticle(updatedArticle);
+
+    // Update the selected version content as well
+    if (selectedVersion) {
+      setSelectedVersion(prev => ({
+        ...prev,
+        content: updatedArticle
+      }));
+    }
+
+    // Record usage
+    try {
+      await tagSetAPI.recordUsage(selectedTagSet);
+    } catch (err) {
+      console.error('Failed to record tagset usage:', err);
+    }
   };
 
   const handleClose = () => {
@@ -358,6 +416,63 @@ const ArticleGeneratorModal = ({ open, onClose, idea, onGenerate, onPost, onSche
         {!loading && selectedVersion && article && (
           <Box>
             <Divider sx={{ mb: 3 }} />
+
+            {/* TagSet Selection (Pro Feature) */}
+            {hasPro && tagSets.length > 0 && (
+              <Box sx={{ mb: 3, p: 2, bgcolor: 'background.default', borderRadius: 2 }}>
+                <Typography variant="subtitle2" fontWeight={600} sx={{ mb: 1 }}>
+                  Add Hashtags & Mentions
+                </Typography>
+                <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+                  <FormControl size="small" sx={{ minWidth: 200, flex: 1 }}>
+                    <InputLabel>Select Tag Set</InputLabel>
+                    <Select
+                      value={selectedTagSet}
+                      onChange={(e) => setSelectedTagSet(e.target.value)}
+                      label="Select Tag Set"
+                    >
+                      <MenuItem value="">
+                        <em>None</em>
+                      </MenuItem>
+                      {tagSets.map((ts) => (
+                        <MenuItem key={ts._id} value={ts._id}>
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                            {ts.name}
+                            {ts.isDefault && <Chip label="Default" size="small" color="primary" />}
+                          </Box>
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                  <Button
+                    variant="outlined"
+                    onClick={handleAppendTagSet}
+                    disabled={!selectedTagSet || !article}
+                    startIcon={<Tag />}
+                  >
+                    Append to Article
+                  </Button>
+                </Box>
+                {selectedTagSet && (
+                  <Box sx={{ mt: 1 }}>
+                    {(() => {
+                      const ts = tagSets.find(t => t._id === selectedTagSet);
+                      return ts && (
+                        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                          {ts.hashtags?.map((tag, idx) => (
+                            <Chip key={`h-${idx}`} label={tag} size="small" color="primary" variant="outlined" />
+                          ))}
+                          {ts.mentions?.map((mention, idx) => (
+                            <Chip key={`m-${idx}`} label={mention} size="small" color="secondary" variant="outlined" />
+                          ))}
+                        </Box>
+                      );
+                    })()}
+                  </Box>
+                )}
+              </Box>
+            )}
+
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
               <Typography variant="subtitle1" fontWeight={600}>
                 Full Article Preview

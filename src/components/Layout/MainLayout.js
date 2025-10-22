@@ -30,6 +30,7 @@ import {
   Brightness7,
   CardMembership,
   History as HistoryIcon,
+  Tag,
 } from '@mui/icons-material';
 import LinkedInConnectModal from '../LinkedInConnectModal';
 import { linkedInAPI } from '../../services/linkedInService';
@@ -54,6 +55,7 @@ const MainLayout = ({ children }) => {
     { text: 'Ideas', icon: <LightbulbOutlined />, path: '/ideas' },
     { text: 'LinkedIn Connections', icon: <LinkedIn />, path: '/linkedin-connections' },
     { text: 'Subscriptions', icon: <CardMembership />, path: '/subscriptions' },
+    { text: 'Hashtags & Mentions', icon: <Tag />, path: '/tagsets' },
     { text: 'Credit History', icon: <HistoryIcon />, path: '/credit-history' },
     { text: 'Recycle Bin', icon: <Delete />, path: '/recycle-bin' },
   ];

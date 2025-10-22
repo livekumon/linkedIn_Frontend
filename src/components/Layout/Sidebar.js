@@ -23,6 +23,7 @@ import {
   Payment as SubscriptionIcon,
   LinkedIn as LinkedInIcon,
   History as HistoryIcon,
+  Tag,
 } from '@mui/icons-material';
 import { useAuth } from '../../context/AuthContext';
 
@@ -40,6 +41,7 @@ const Sidebar = ({ mobileOpen, handleDrawerToggle }) => {
     { text: 'Ideas', icon: <LightbulbOutlined />, path: '/ideas' },
     { text: 'LinkedIn Connections', icon: <LinkedInIcon />, path: '/linkedin-connections' },
     { text: 'Subscriptions', icon: <SubscriptionIcon />, path: '/subscriptions' },
+    { text: 'Hashtags & Mentions', icon: <Tag />, path: '/tagsets' },
     { text: 'Credit History', icon: <HistoryIcon />, path: '/credit-history' },
     { text: 'Recycle Bin', icon: <Delete />, path: '/recycle-bin' },
   ];

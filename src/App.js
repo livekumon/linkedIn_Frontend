@@ -12,6 +12,7 @@ import RecycleBin from './pages/RecycleBin';
 import Subscriptions from './pages/Subscriptions';
 import LinkedInConnections from './pages/LinkedInConnections';
 import CreditHistory from './pages/CreditHistory';
+import TagSets from './pages/TagSets';
 import Home from './pages/Marketing/Home';
 import ProtectedRoute from './components/ProtectedRoute';
 
@@ -59,6 +60,14 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <CreditHistory />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/tagsets"
+                element={
+                  <ProtectedRoute>
+                    <TagSets />
                   </ProtectedRoute>
                 }
               />
