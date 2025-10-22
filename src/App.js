@@ -10,6 +10,7 @@ import Dashboard from './pages/Dashboard';
 import Ideas from './pages/Ideas';
 import RecycleBin from './pages/RecycleBin';
 import Subscriptions from './pages/Subscriptions';
+import Home from './pages/Marketing/Home';
 import ProtectedRoute from './components/ProtectedRoute';
 
 function App() {
@@ -20,7 +21,11 @@ function App() {
         <AuthProvider>
           <Router>
             <Routes>
-              <Route path="/" element={<Navigate to="/ideas" replace />} />
+              {/* Marketing Routes */}
+              <Route path="/" element={<Home />} />
+              <Route path="/marketing" element={<Home />} />
+              
+              {/* Auth Routes */}
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
               <Route
