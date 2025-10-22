@@ -48,6 +48,12 @@ const MainLayout = ({ children }) => {
   const location = useLocation();
   const { user, logout } = useAuth();
   const { mode, toggleTheme } = useThemeMode();
+  const [apiEnv, setApiEnv] = useState('');
+
+  useEffect(() => {
+    const apiMode = localStorage.getItem('apiMode') || 'local';
+    setApiEnv(apiMode);
+  }, []);
 
   const menuItems = [
     { text: 'Dashboard', icon: <DashboardOutlined />, path: '/dashboard' },
@@ -272,6 +278,22 @@ const MainLayout = ({ children }) => {
           </Typography>
 
           <Box sx={{ flexGrow: 1 }} />
+
+          {/* API Environment Indicator */}
+          {apiEnv && (
+            <Chip
+              label={apiEnv === 'production' ? 'Prod' : apiEnv === 'local' ? 'Local' : apiEnv === 'docker' ? 'Docker' : 'Custom'}
+              size="small"
+              color={apiEnv === 'production' ? 'success' : 'warning'}
+              sx={{ 
+                mr: 1,
+                fontSize: '0.7rem',
+                height: 24,
+                cursor: 'pointer',
+              }}
+              onClick={() => navigate('/settings')}
+            />
+          )}
 
           {/* Theme Toggle Button */}
           <IconButton
