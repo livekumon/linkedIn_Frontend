@@ -17,25 +17,41 @@ const getApiUrl = () => {
     custom: customUrl || 'http://localhost:3000/api',
   };
 
-  return API_URLS[apiMode] || process.env.REACT_APP_API_URL || API_URLS.production;
+  const selectedUrl = API_URLS[apiMode] || process.env.REACT_APP_API_URL || API_URLS.production;
+  
+  console.log('🔗 API Configuration:', {
+    hostname: window.location.hostname,
+    isLocalhost,
+    defaultMode,
+    selectedMode: apiMode,
+    apiUrl: selectedUrl
+  });
+  
+  return selectedUrl;
 };
 
-const API_URL = getApiUrl();
-
 const api = axios.create({
-  baseURL: API_URL,
+  baseURL: getApiUrl(),
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
-// Add auth token to requests
+// Update baseURL dynamically on each request
 api.interceptors.request.use(
   (config) => {
+    // Recalculate API URL on each request to pick up any changes
+    const currentUrl = getApiUrl();
+    if (currentUrl !== config.baseURL) {
+      config.baseURL = currentUrl;
+    }
+    
     const token = localStorage.getItem('token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+    
+    console.log(`🚀 API Request: ${config.method.toUpperCase()} ${config.baseURL}${config.url}`);
     return config;
   },
   (error) => {
