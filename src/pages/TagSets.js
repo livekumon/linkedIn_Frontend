@@ -48,7 +48,6 @@ const TagSets = () => {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [hasPro, setHasPro] = useState(false);
-  const [canCreate, setCanCreate] = useState(true);
   
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingTagSet, setEditingTagSet] = useState(null);
@@ -77,7 +76,6 @@ const TagSets = () => {
       
       setTagSets(tagSetsRes.data.data.tagSets || []);
       setHasPro(tagSetsRes.data.data.hasPro || false);
-      setCanCreate(tagSetsRes.data.data.canCreate !== undefined ? tagSetsRes.data.data.canCreate : true);
       setError('');
     } catch (err) {
       console.error('Failed to fetch tagsets:', err);
@@ -244,7 +242,7 @@ const TagSets = () => {
             variant="contained"
             startIcon={<Add />}
             onClick={() => handleOpenDialog()}
-            disabled={!canCreate}
+            disabled={!hasPro}
           >
             Create Tag Set
           </Button>
@@ -261,7 +259,7 @@ const TagSets = () => {
             }
             sx={{ mb: 2 }}
           >
-            <strong>Pro Feature:</strong> Set a default tag set for automatic insertion. All users can create tag sets, but only Pro and Enterprise users can set defaults!
+            <strong>Hashtags & Mentions</strong> are a Pro feature. Upgrade to create reusable tag sets that can be quickly added to your posts.
           </Alert>
         )}
 
