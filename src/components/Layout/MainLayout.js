@@ -271,22 +271,6 @@ const MainLayout = ({ children }) => {
 
           <Box sx={{ flexGrow: 1 }} />
 
-          {/* API Environment Indicator */}
-          {apiEnv && (
-            <Chip
-              label={apiEnv === 'production' ? 'Prod' : apiEnv === 'local' ? 'Local' : apiEnv === 'docker' ? 'Docker' : 'Custom'}
-              size="small"
-              color={apiEnv === 'production' ? 'success' : 'warning'}
-              sx={{ 
-                mr: 1,
-                fontSize: '0.7rem',
-                height: 24,
-                cursor: 'pointer',
-              }}
-              onClick={() => navigate('/settings')}
-            />
-          )}
-
           {/* Theme Toggle Button */}
           <IconButton
             onClick={toggleTheme}
