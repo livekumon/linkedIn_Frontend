@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Box,
   Container,
@@ -13,102 +13,239 @@ import {
   ListItemText,
   Divider,
   Grid,
+  CircularProgress,
+  Alert,
+  Paper,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
 } from '@mui/material';
 import { CheckCircle } from '@mui/icons-material';
+import { PayPalScriptProvider, PayPalButtons } from '@paypal/react-paypal-js';
 import MainLayout from '../components/Layout/MainLayout';
+import { planAPI } from '../services/planService';
+import { paymentAPI } from '../services/paymentService';
 
 const Subscriptions = () => {
   const [selectedPlan, setSelectedPlan] = useState(null);
+  const [plans, setPlans] = useState([]);
+  const [userPlanInfo, setUserPlanInfo] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [paymentDialogOpen, setPaymentDialogOpen] = useState(false);
+  const [paymentSuccess, setPaymentSuccess] = useState(false);
+  const [paymentError, setPaymentError] = useState('');
 
-  const plans = [
+  useEffect(() => {
+    fetchPlansAndUserInfo();
+  }, []);
+
+  const fetchPlansAndUserInfo = async () => {
+    try {
+      setLoading(true);
+      const [plansResponse, userInfoResponse] = await Promise.all([
+        planAPI.getAllPlans(),
+        planAPI.getUserPlanInfo()
+      ]);
+      
+      const fetchedPlans = plansResponse.data.data.plans;
+      setPlans(fetchedPlans);
+      setUserPlanInfo(userInfoResponse.data.data);
+      setError('');
+    } catch (err) {
+      console.error('Failed to fetch plans:', err);
+      // Fallback to default plans if API fails - don't show error
+      setPlans(getDefaultPlans());
+      setUserPlanInfo({ aiCreditsRemaining: 15, aiCreditsTotal: 15, currentPlan: null });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getDefaultPlans = () => [
     {
+      _id: 'free',
       name: 'Free',
+      displayName: 'Free',
       price: 0,
-      priceLabel: '$0',
-      aiDrafts: 'Up to 1',
-      publishedArticles: 'Up to 1 unique article',
+      aiArticleCredits: 15,
       tag: null,
+      isHighlighted: false,
       features: [
-        '1 AI-generated draft per week',
-        '1 published article per week',
-        'Basic LinkedIn integration',
-        'Standard templates',
+        { name: 'Up to 15 AI-generated articles' },
+        { name: 'Basic LinkedIn integration' },
+        { name: 'Standard templates' },
+        { name: 'Multiple tone options' },
+        { name: 'Manual publishing' },
       ],
-      buttonText: 'Current Plan',
-      buttonVariant: 'outlined',
+      metadata: {
+        buttonText: 'Current Plan',
+        buttonVariant: 'outlined'
+      }
     },
     {
-      name: 'Micro',
+      _id: 'starter',
+      name: 'Starter',
+      displayName: 'Starter',
       price: 5,
-      priceLabel: '$5',
-      aiDrafts: 'Up to 5',
-      publishedArticles: 'Up to 3 unique articles',
-      tag: null,
+      aiArticleCredits: 30,
+      tag: 'Best Value',
+      isHighlighted: true,
       features: [
-        '5 AI-generated drafts per week',
-        '3 published articles per week',
-        'Priority LinkedIn integration',
-        'Advanced templates',
-        'Tone customization',
+        { name: 'Up to 30 AI-generated articles' },
+        { name: 'All Free features' },
+        { name: 'Priority LinkedIn integration' },
+        { name: 'Advanced templates' },
+        { name: 'Source citation support' },
+        { name: 'Content scheduling' },
       ],
-      buttonText: 'Upgrade',
-      buttonVariant: 'outlined',
+      metadata: {
+        buttonText: 'Get Started',
+        buttonVariant: 'contained'
+      }
     },
     {
-      name: 'Standard',
-      price: 10,
-      priceLabel: '$10',
-      aiDrafts: 'Up to 15',
-      publishedArticles: 'Up to 7 unique articles',
-      tag: 'Most Popular',
-      features: [
-        '15 AI-generated drafts per week',
-        '7 published articles per week',
-        'Priority LinkedIn integration',
-        'Premium templates',
-        'Multiple tone options',
-        'Source citation support',
-        'Analytics dashboard',
-      ],
-      buttonText: 'Upgrade',
-      buttonVariant: 'contained',
-      highlighted: true,
-    },
-    {
+      _id: 'pro',
       name: 'Pro',
-      price: 25,
-      priceLabel: '$25',
-      aiDrafts: 'Up to 40',
-      publishedArticles: 'Up to 20 unique articles',
+      displayName: 'Pro',
+      price: 10,
+      aiArticleCredits: 100,
       tag: null,
+      isHighlighted: false,
       features: [
-        '40 AI-generated drafts per week',
-        '20 published articles per week',
-        'Priority LinkedIn integration',
-        'All premium templates',
-        'Unlimited tone customization',
-        'Source citation support',
-        'Advanced analytics',
-        'Content scheduling',
-        'Priority support',
+        { name: 'Up to 100 AI-generated articles' },
+        { name: 'All Starter features' },
+        { name: 'Premium templates' },
+        { name: 'Advanced analytics' },
+        { name: 'Multiple LinkedIn accounts' },
+        { name: 'Bulk content generation' },
+        { name: 'Priority support' },
       ],
-      buttonText: 'Upgrade',
-      buttonVariant: 'contained',
+      metadata: {
+        buttonText: 'Get Started',
+        buttonVariant: 'contained'
+      }
+    },
+    {
+      _id: 'enterprise',
+      name: 'Enterprise',
+      displayName: 'Enterprise',
+      price: null,
+      aiArticleCredits: -1,
+      isUnlimited: true,
+      tag: null,
+      isHighlighted: false,
+      features: [
+        { name: 'Unlimited AI-generated articles' },
+        { name: 'All Pro features' },
+        { name: 'Dedicated account manager' },
+        { name: 'Custom integrations' },
+        { name: 'API access' },
+        { name: 'Team collaboration' },
+        { name: 'White-label options' },
+        { name: '24/7 Premium support' },
+      ],
+      metadata: {
+        buttonText: 'Contact Us',
+        buttonVariant: 'outlined'
+      }
     },
   ];
 
   const handleSelectPlan = (plan) => {
-    setSelectedPlan(plan.name);
-    // TODO: Implement subscription logic
-    console.log('Selected plan:', plan.name);
+    if (plan.name === 'Enterprise' || !plan.price || plan.price === 0) {
+      // Redirect to contact page or show contact modal for enterprise/free plans
+      window.location.href = 'mailto:support@linkedinai.com?subject=Enterprise Plan Inquiry';
+    } else {
+      // Open PayPal payment dialog
+      setSelectedPlan(plan);
+      setPaymentDialogOpen(true);
+      setPaymentError('');
+    }
+  };
+
+  const handleClosePaymentDialog = () => {
+    setPaymentDialogOpen(false);
+    setSelectedPlan(null);
+    setPaymentError('');
+  };
+
+  const handlePaymentSuccess = async () => {
+    setPaymentSuccess(true);
+    setPaymentDialogOpen(false);
+    
+    // Refresh user plan info
+    try {
+      const userInfoResponse = await planAPI.getUserPlanInfo();
+      setUserPlanInfo(userInfoResponse.data.data);
+    } catch (err) {
+      console.error('Error refreshing user info:', err);
+    }
+
+    // Show success message
+    setTimeout(() => {
+      setPaymentSuccess(false);
+    }, 5000);
+  };
+
+  const paypalOptions = {
+    'client-id': process.env.REACT_APP_PAYPAL_CLIENT_ID || '',
+    currency: 'USD',
+    intent: 'capture'
   };
 
   return (
-    <MainLayout>
-      <Container maxWidth="lg">
-        <Box sx={{ py: 4 }}>
-          {/* Header */}
-          <Box sx={{ textAlign: 'center', mb: 6 }}>
+    <PayPalScriptProvider options={paypalOptions}>
+      <MainLayout>
+        <Container maxWidth="lg">
+          <Box sx={{ py: 4 }}>
+          {/* User Plan Info */}
+          {userPlanInfo && (
+            <Paper sx={{ p: 3, mb: 4, bgcolor: 'primary.lighter', border: '1px solid', borderColor: 'primary.light' }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
+                <Box>
+                  <Typography variant="body2" color="text.secondary">
+                    Current Plan
+                  </Typography>
+                  <Typography variant="h6" fontWeight={600}>
+                    {userPlanInfo.currentPlan?.displayName || 'Free'}
+                  </Typography>
+                </Box>
+                <Box>
+                  <Typography variant="body2" color="text.secondary">
+                    AI Credits Remaining
+                  </Typography>
+                  <Typography variant="h6" fontWeight={600} color="primary.main">
+                    {userPlanInfo.aiCreditsRemaining} / {userPlanInfo.aiCreditsTotal}
+                  </Typography>
+                </Box>
+              </Box>
+            </Paper>
+          )}
+
+          {/* Error Message */}
+          {error && (
+            <Alert severity="error" sx={{ mb: 3 }} onClose={() => setError('')}>
+              {error}
+            </Alert>
+          )}
+
+          {paymentSuccess && (
+            <Alert severity="success" sx={{ mb: 3 }} onClose={() => setPaymentSuccess(false)}>
+              Payment successful! Your AI credits have been added to your account.
+            </Alert>
+          )}
+
+          {/* Loading State */}
+          {loading ? (
+            <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
+              <CircularProgress />
+            </Box>
+          ) : (
+            <>
+              {/* Header */}
+              <Box sx={{ textAlign: 'center', mb: 6 }}>
             <Typography
               variant="h3"
               sx={{
@@ -119,17 +256,17 @@ const Subscriptions = () => {
                 WebkitTextFillColor: 'transparent',
               }}
             >
-              Choose Your Plan
+              Simple, One-Time Pricing
             </Typography>
             <Typography variant="h6" color="text.secondary" sx={{ maxWidth: 600, mx: 'auto' }}>
-              Select the perfect plan to supercharge your LinkedIn content creation
+              Pay once, get AI-generated articles. No subscriptions, no recurring fees.
             </Typography>
           </Box>
 
-          {/* Pricing Cards */}
-          <Grid container spacing={3} sx={{ mb: 4 }}>
-            {plans.map((plan) => (
-              <Grid size={{ xs: 12, sm: 6, md: 3 }} key={plan.name}>
+              {/* Pricing Cards */}
+              <Grid container spacing={3} sx={{ mb: 4 }}>
+                {plans.map((plan) => (
+                  <Grid size={{ xs: 12, sm: 6, md: 3 }} key={plan._id}>
                 <Card
                   sx={{
                     height: '100%',
@@ -144,9 +281,9 @@ const Subscriptions = () => {
                       boxShadow: 6,
                     },
                   }}
-                >
-                  {/* Tag */}
-                  {plan.tag && (
+                  >
+                    {/* Tag */}
+                    {plan.tag && plan.tag !== '' && (
                     <Box
                       sx={{
                         position: 'absolute',
@@ -185,7 +322,7 @@ const Subscriptions = () => {
                         color: 'text.primary',
                       }}
                     >
-                      {plan.name}
+                      {plan.displayName || plan.name}
                     </Typography>
 
                     {/* Price */}
@@ -195,29 +332,38 @@ const Subscriptions = () => {
                         sx={{
                           fontWeight: 700,
                           color: 'primary.main',
-                          display: 'inline',
                         }}
                       >
-                        {plan.priceLabel}
+                        {plan.name === 'Enterprise' || plan.price === 0 || plan.price === null || plan.price === undefined 
+                          ? 'Contact Us' 
+                          : `$${plan.price}`}
                       </Typography>
-                      <Typography
-                        variant="body2"
-                        color="text.secondary"
-                        sx={{ display: 'inline', ml: 0.5 }}
-                      >
-                        /week
-                      </Typography>
+                      {plan.price > 0 && (
+                        <Typography
+                          variant="body2"
+                          color="text.secondary"
+                        >
+                          One-time payment
+                        </Typography>
+                      )}
                     </Box>
 
                     <Divider sx={{ mb: 2 }} />
 
                     {/* Key Stats */}
-                    <Box sx={{ mb: 2 }}>
-                      <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
-                        <strong>AI Drafts:</strong> {plan.aiDrafts}
-                      </Typography>
-                      <Typography variant="body2" color="text.secondary">
-                        <strong>Published:</strong> {plan.publishedArticles}
+                    <Box sx={{ mb: 2, textAlign: 'center' }}>
+                      <Chip
+                        label={plan.isUnlimited ? 'Unlimited' : `${plan.aiArticleCredits} Articles`}
+                        color="primary"
+                        sx={{
+                          fontWeight: 700,
+                          fontSize: '0.875rem',
+                          py: 2,
+                          px: 1,
+                        }}
+                      />
+                      <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>
+                        AI-Generated Articles
                       </Typography>
                     </Box>
 
@@ -225,7 +371,7 @@ const Subscriptions = () => {
 
                     {/* Features */}
                     <List dense sx={{ flexGrow: 1, mb: 2 }}>
-                      {plan.features.map((feature, index) => (
+                      {(Array.isArray(plan.features) ? plan.features : []).map((feature, index) => (
                         <ListItem key={index} sx={{ px: 0, py: 0.5 }}>
                           <ListItemIcon sx={{ minWidth: 32 }}>
                             <CheckCircle
@@ -236,7 +382,7 @@ const Subscriptions = () => {
                             />
                           </ListItemIcon>
                           <ListItemText
-                            primary={feature}
+                            primary={typeof feature === 'string' ? feature : feature.name}
                             primaryTypographyProps={{
                               variant: 'body2',
                               color: 'text.secondary',
@@ -248,27 +394,27 @@ const Subscriptions = () => {
 
                     {/* Button */}
                     <Button
-                      variant={plan.buttonVariant}
+                      variant={plan.metadata?.buttonVariant || 'contained'}
                       color="primary"
                       fullWidth
                       size="large"
                       onClick={() => handleSelectPlan(plan)}
-                      disabled={plan.name === 'Free'}
+                      disabled={plan.price === 0 || plan.disabled}
                       sx={{
                         mt: 'auto',
                         py: 1.5,
                         fontWeight: 600,
                       }}
                     >
-                      {plan.buttonText}
+                      {plan.metadata?.buttonText || 'Get Started'}
                     </Button>
                   </CardContent>
                 </Card>
               </Grid>
-            ))}
-          </Grid>
+                ))}
+              </Grid>
 
-          {/* Additional Info */}
+              {/* Additional Info */}
           <Box
             sx={{
               mt: 6,
@@ -285,41 +431,117 @@ const Subscriptions = () => {
             <Grid container spacing={3}>
               <Grid size={{ xs: 12, md: 6 }}>
                 <Typography variant="body2" sx={{ fontWeight: 600, mb: 1 }}>
-                  Can I change my plan anytime?
+                  How does the pricing work?
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  Yes! You can upgrade or downgrade your plan at any time. Changes will be reflected in your next billing cycle.
+                  Pay once and get a specific number of AI-generated articles. No subscriptions or recurring charges.
                 </Typography>
               </Grid>
-              <Grid xs={12} md={6}>
+              <Grid size={{ xs: 12, md: 6 }}>
                 <Typography variant="body2" sx={{ fontWeight: 600, mb: 1 }}>
-                  What happens if I exceed my limits?
+                  What happens when I run out of articles?
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  You'll be notified when approaching your limits. You can upgrade to continue creating content without interruption.
+                  Simply purchase another plan to get more AI-generated articles. Your previous articles remain accessible.
                 </Typography>
               </Grid>
-              <Grid xs={12} md={6}>
+              <Grid size={{ xs: 12, md: 6 }}>
                 <Typography variant="body2" sx={{ fontWeight: 600, mb: 1 }}>
-                  Do you offer refunds?
+                  Can I publish more than the AI limit?
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  We offer a 7-day money-back guarantee for all paid plans. Contact support if you're not satisfied.
+                  Yes! You can manually create and publish unlimited posts. The limit is only for AI-generated content.
                 </Typography>
               </Grid>
-              <Grid xs={12} md={6}>
+              <Grid size={{ xs: 12, md: 6 }}>
                 <Typography variant="body2" sx={{ fontWeight: 600, mb: 1 }}>
-                  Is my payment information secure?
+                  What's included in Enterprise?
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  Absolutely! We use industry-standard encryption and secure payment processing to protect your data.
+                  Enterprise plans are customized to your needs. Contact us to discuss unlimited articles, team features, and more.
                 </Typography>
               </Grid>
-            </Grid>
-          </Box>
+              </Grid>
+            </Box>
+          </>
+          )}
         </Box>
+
+        {/* PayPal Payment Dialog */}
+        <Dialog 
+          open={paymentDialogOpen} 
+          onClose={handleClosePaymentDialog}
+          maxWidth="sm"
+          fullWidth
+        >
+          <DialogTitle>
+            Complete Payment
+          </DialogTitle>
+          <DialogContent>
+            {selectedPlan && (
+              <Box sx={{ mb: 3 }}>
+                <Typography variant="h6" gutterBottom>
+                  {selectedPlan.displayName}
+                </Typography>
+                <Typography variant="body2" color="text.secondary" gutterBottom>
+                  {selectedPlan.description}
+                </Typography>
+                <Box sx={{ my: 2, p: 2, bgcolor: 'background.default', borderRadius: 1 }}>
+                  <Typography variant="h4" color="primary" gutterBottom>
+                    ${selectedPlan.price}
+                  </Typography>
+                  <Typography variant="body2">
+                    {selectedPlan.aiArticleCredits} AI Article Credits
+                  </Typography>
+                </Box>
+              </Box>
+            )}
+
+            {paymentError && (
+              <Alert severity="error" sx={{ mb: 2 }}>
+                {paymentError}
+              </Alert>
+            )}
+
+            {selectedPlan && (
+              <PayPalButtons
+                style={{ layout: 'vertical' }}
+                createOrder={async () => {
+                  try {
+                    const response = await paymentAPI.createOrder(selectedPlan._id);
+                    return response.data.data.orderId;
+                  } catch (err) {
+                    console.error('Create order error:', err);
+                    setPaymentError(err.response?.data?.message || 'Failed to create order');
+                    throw err;
+                  }
+                }}
+                onApprove={async (data) => {
+                  try {
+                    await paymentAPI.captureOrder(data.orderID);
+                    handlePaymentSuccess();
+                  } catch (err) {
+                    console.error('Capture order error:', err);
+                    setPaymentError(err.response?.data?.message || 'Failed to complete payment');
+                  }
+                }}
+                onError={(err) => {
+                  console.error('PayPal error:', err);
+                  setPaymentError('Payment failed. Please try again.');
+                }}
+                onCancel={() => {
+                  setPaymentError('Payment cancelled.');
+                }}
+              />
+            )}
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={handleClosePaymentDialog}>Cancel</Button>
+          </DialogActions>
+        </Dialog>
       </Container>
     </MainLayout>
+    </PayPalScriptProvider>
   );
 };
 

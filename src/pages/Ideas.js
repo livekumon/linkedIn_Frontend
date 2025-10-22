@@ -239,12 +239,27 @@ const Ideas = () => {
     }
   };
 
-  const handleGenerateArticleAPI = async (ideaId, tone = 'default', regenerate = false) => {
+  const handleGenerateArticleAPI = async (ideaId, tone = 'default', regenerate = false, includeSources = false) => {
     try {
-      const response = await geminiAPI.generateArticle(ideaId, tone, regenerate);
+      const response = await geminiAPI.generateArticle(ideaId, tone, regenerate, includeSources);
+      
+      // Update local state with new credit info if provided
+      if (response.data.data.creditsRemaining !== undefined) {
+        // You can store this in context or state to update UI
+        console.log('Credits remaining:', response.data.data.creditsRemaining);
+      }
+      
       return response.data.data.article;
     } catch (err) {
-      throw new Error(err.response?.data?.message || 'Failed to generate article');
+      const errorMessage = err.response?.data?.message || 'Failed to generate article';
+      
+      // Show specific error for insufficient credits
+      if (errorMessage.includes('Insufficient AI credits')) {
+        setError('You have run out of AI credits. Please purchase more credits to continue generating articles.');
+        setTimeout(() => setError(''), 5000);
+      }
+      
+      throw new Error(errorMessage);
     }
   };
 

@@ -10,6 +10,8 @@ import Dashboard from './pages/Dashboard';
 import Ideas from './pages/Ideas';
 import RecycleBin from './pages/RecycleBin';
 import Subscriptions from './pages/Subscriptions';
+import LinkedInConnections from './pages/LinkedInConnections';
+import CreditHistory from './pages/CreditHistory';
 import Home from './pages/Marketing/Home';
 import ProtectedRoute from './components/ProtectedRoute';
 
@@ -53,6 +55,14 @@ function App() {
                 }
               />
               <Route
+                path="/credit-history"
+                element={
+                  <ProtectedRoute>
+                    <CreditHistory />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
                 path="/recycle-bin"
                 element={
                   <ProtectedRoute>
@@ -65,6 +75,14 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <Subscriptions />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/linkedin-connections"
+                element={
+                  <ProtectedRoute>
+                    <LinkedInConnections />
                   </ProtectedRoute>
                 }
               />

@@ -25,7 +25,10 @@ import {
   EditNote,
   Archive,
   StarOutline,
-  Timeline
+  Timeline,
+  Token,
+  Payment,
+  TrendingUp
 } from '@mui/icons-material';
 import { useAuth } from '../context/AuthContext';
 import { analyticsService } from '../services/analyticsService';
@@ -98,6 +101,9 @@ const Dashboard = () => {
   const stats = analytics?.ideas?.byStatus || {};
   const totalIdeas = analytics?.ideas?.total || 0;
   const linkedInPosts = analytics?.linkedIn?.published || 0;
+  const credits = analytics?.credits || {};
+  const payments = analytics?.payments || {};
+  const recentTransactions = analytics?.recentTransactions || [];
   const aiGenerated = analytics?.ai?.generatedArticles || 0;
   const scheduled = analytics?.linkedIn?.scheduled || 0;
   const isLinkedInConnected = analytics?.linkedIn?.isConnected || false;
@@ -246,6 +252,171 @@ const Dashboard = () => {
                     <Schedule sx={{ fontSize: 24, color: '#4CAF50' }} />
                   </Avatar>
                 </Box>
+              </CardContent>
+            </Card>
+          </Grid>
+        </Grid>
+
+        {/* AI Credits & Payments Row */}
+        <Grid container spacing={3} sx={{ mb: 4 }}>
+          {/* AI Credits Card */}
+          <Grid size={{ xs: 12, md: 6 }}>
+            <Card sx={{ borderRadius: 2, border: '1px solid', borderColor: 'divider', height: '100%' }}>
+              <CardContent sx={{ p: 3 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Token sx={{ color: 'primary.main', fontSize: 28 }} />
+                    <Typography variant="h6" fontWeight={600}>
+                      AI Credits
+                    </Typography>
+                  </Box>
+                  <Button 
+                    size="small" 
+                    variant="outlined"
+                    onClick={() => navigate('/subscriptions')}
+                  >
+                    Buy More
+                  </Button>
+                </Box>
+
+                <Box sx={{ mb: 2 }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+                    <Typography variant="body2" color="text.secondary">
+                      Available Credits
+                    </Typography>
+                    <Typography variant="h5" fontWeight={600} color="primary">
+                      {credits.remaining || 0} / {credits.total || 0}
+                    </Typography>
+                  </Box>
+                  <LinearProgress 
+                    variant="determinate" 
+                    value={100 - (credits.usagePercentage || 0)}
+                    sx={{ 
+                      height: 8, 
+                      borderRadius: 4,
+                      bgcolor: 'grey.200',
+                      '& .MuiLinearProgress-bar': {
+                        bgcolor: credits.usagePercentage > 80 ? 'error.main' : credits.usagePercentage > 50 ? 'warning.main' : 'success.main'
+                      }
+                    }}
+                  />
+                  <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: 'block' }}>
+                    {credits.used || 0} credits used ({credits.usagePercentage || 0}%)
+                  </Typography>
+                </Box>
+
+                <Divider sx={{ my: 2 }} />
+
+                <Typography variant="body2" fontWeight={600} sx={{ mb: 1 }}>
+                  Recent Transactions
+                </Typography>
+                {recentTransactions.length > 0 ? (
+                  <Stack spacing={1}>
+                    {recentTransactions.slice(0, 3).map((tx, idx) => (
+                      <Box key={idx} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 1, bgcolor: 'background.default', borderRadius: 1 }}>
+                        <Box sx={{ flex: 1 }}>
+                          <Typography variant="body2" sx={{ fontSize: '0.875rem' }}>
+                            {tx.notes || tx.reason}
+                          </Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            {new Date(tx.createdAt).toLocaleDateString()}
+                          </Typography>
+                        </Box>
+                        <Chip 
+                          label={`${tx.transactionType === 'add' ? '+' : '-'}${tx.creditsChanged}`}
+                          size="small"
+                          color={tx.transactionType === 'add' ? 'success' : 'default'}
+                          sx={{ ml: 1 }}
+                        />
+                      </Box>
+                    ))}
+                  </Stack>
+                ) : (
+                  <Typography variant="body2" color="text.secondary">
+                    No transactions yet
+                  </Typography>
+                )}
+              </CardContent>
+            </Card>
+          </Grid>
+
+          {/* Payments Card */}
+          <Grid size={{ xs: 12, md: 6 }}>
+            <Card sx={{ borderRadius: 2, border: '1px solid', borderColor: 'divider', height: '100%' }}>
+              <CardContent sx={{ p: 3 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 3 }}>
+                  <Payment sx={{ color: 'secondary.main', fontSize: 28 }} />
+                  <Typography variant="h6" fontWeight={600}>
+                    Payment History
+                  </Typography>
+                </Box>
+
+                <Grid container spacing={2} sx={{ mb: 2 }}>
+                  <Grid size={{ xs: 6 }}>
+                    <Box sx={{ p: 2, bgcolor: 'primary.lighter', borderRadius: 2, border: '1px solid', borderColor: 'primary.light' }}>
+                      <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
+                        Total Payments
+                      </Typography>
+                      <Typography variant="h4" fontWeight={700} color="primary">
+                        {payments.totalPayments || 0}
+                      </Typography>
+                    </Box>
+                  </Grid>
+                  <Grid size={{ xs: 6 }}>
+                    <Box sx={{ p: 2, bgcolor: 'success.lighter', borderRadius: 2, border: '1px solid', borderColor: 'success.light' }}>
+                      <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
+                        Total Spent
+                      </Typography>
+                      <Typography variant="h4" fontWeight={700} color="success.main">
+                        ${payments.totalSpent?.toFixed(2) || '0.00'}
+                      </Typography>
+                    </Box>
+                  </Grid>
+                </Grid>
+
+                <Divider sx={{ my: 2 }} />
+
+                {payments.lastPayment ? (
+                  <Box>
+                    <Typography variant="body2" fontWeight={600} sx={{ mb: 1 }}>
+                      Last Payment
+                    </Typography>
+                    <Box sx={{ p: 2, bgcolor: 'background.default', borderRadius: 1, border: '1px solid', borderColor: 'divider' }}>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
+                        <Typography variant="body2">
+                          {payments.lastPayment.plan}
+                        </Typography>
+                        <Typography variant="body2" fontWeight={600} color="primary">
+                          ${payments.lastPayment.amount?.toFixed(2)}
+                        </Typography>
+                      </Box>
+                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <Typography variant="caption" color="text.secondary">
+                          {new Date(payments.lastPayment.date).toLocaleDateString()}
+                        </Typography>
+                        <Chip 
+                          label={`+${payments.lastPayment.credits} credits`}
+                          size="small"
+                          color="success"
+                        />
+                      </Box>
+                    </Box>
+                  </Box>
+                ) : (
+                  <Box sx={{ textAlign: 'center', py: 2 }}>
+                    <Typography variant="body2" color="text.secondary" gutterBottom>
+                      No payments yet
+                    </Typography>
+                    <Button 
+                      size="small" 
+                      variant="contained"
+                      onClick={() => navigate('/subscriptions')}
+                      sx={{ mt: 1 }}
+                    >
+                      Get Started
+                    </Button>
+                  </Box>
+                )}
               </CardContent>
             </Card>
           </Grid>

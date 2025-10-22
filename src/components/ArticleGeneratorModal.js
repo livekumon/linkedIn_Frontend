@@ -144,7 +144,6 @@ const ArticleGeneratorModal = ({ open, onClose, idea, onGenerate, onPost, onSche
     // Get current date/time for default value in local timezone
     const now = new Date();
     now.setMinutes(now.getMinutes() + 30); // Default to 30 minutes from now
-    // Format to local timezone for datetime-local input
     const year = now.getFullYear();
     const month = String(now.getMonth() + 1).padStart(2, '0');
     const day = String(now.getDate()).padStart(2, '0');
@@ -401,13 +400,14 @@ const ArticleGeneratorModal = ({ open, onClose, idea, onGenerate, onPost, onSche
       </DialogContent>
       
       {/* Schedule Date/Time Picker Dialog */}
-      <Dialog open={scheduleDialogOpen} onClose={() => setScheduleDialogOpen(false)} maxWidth="xs" fullWidth>
+      <Dialog open={scheduleDialogOpen} onClose={() => setScheduleDialogOpen(false)} maxWidth="sm" fullWidth>
         <DialogTitle>Schedule Post</DialogTitle>
         <DialogContent>
           <Box sx={{ pt: 2 }}>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
               Choose when you want to publish this article to LinkedIn
             </Typography>
+
             <TextField
               fullWidth
               label="Date & Time"
