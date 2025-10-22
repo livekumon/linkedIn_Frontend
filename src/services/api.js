@@ -42,9 +42,7 @@ api.interceptors.request.use(
   (config) => {
     // Recalculate API URL on each request to pick up any changes
     const currentUrl = getApiUrl();
-    if (currentUrl !== config.baseURL) {
-      config.baseURL = currentUrl;
-    }
+    config.baseURL = currentUrl;
     
     const token = localStorage.getItem('token');
     if (token) {
@@ -55,19 +53,27 @@ api.interceptors.request.use(
     return config;
   },
   (error) => {
+    console.error('❌ Request Error:', error);
     return Promise.reject(error);
   }
 );
 
 // Handle response errors
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    console.log(`✅ API Response: ${response.config.method.toUpperCase()} ${response.config.url} - Status: ${response.status}`);
+    return response;
+  },
   (error) => {
-    if (error.response?.status === 401) {
+    if (error.code === 'ERR_NETWORK') {
+      console.error('❌ Network Error - Backend not reachable:', error.config?.baseURL);
+      console.error('Check if backend is running on port 3000');
+    } else if (error.response?.status === 401) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
       window.location.href = '/login';
     }
+    console.error('❌ API Error:', error.response?.data || error.message);
     return Promise.reject(error);
   }
 );
