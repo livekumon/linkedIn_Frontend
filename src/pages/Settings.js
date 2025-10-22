@@ -20,7 +20,7 @@ import MainLayout from '../components/Layout/MainLayout';
 
 const API_URLS = {
   production: 'https://linkedinautopost-6ppow.ondigitalocean.app/api',
-  local: 'http://localhost:5001/api',
+  local: 'http://localhost:5000/api',
 };
 
 const Settings = () => {
