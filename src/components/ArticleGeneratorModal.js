@@ -9,9 +9,7 @@ import {
   Typography,
   CircularProgress,
   Alert,
-  Paper,
   IconButton,
-  Tooltip,
   Select,
   MenuItem,
   FormControl,
@@ -19,21 +17,14 @@ import {
   Chip,
   Divider,
   TextField,
-  RadioGroup,
-  FormControlLabel,
-  Radio,
-  FormLabel,
 } from '@mui/material';
 import { 
   AutoAwesome, 
   Close, 
   ContentCopy,
   CheckCircle,
-  Refresh,
-  History,
   Send,
   Schedule as ScheduleIcon,
-  Tag,
 } from '@mui/icons-material';
 import { geminiAPI } from '../services/geminiService';
 import { linkedInPostAPI } from '../services/linkedInPostService';
@@ -231,42 +222,62 @@ const ArticleGeneratorModal = ({ open, onClose, idea, onGenerate, onPost, onSche
   };
 
   return (
-    <Dialog open={open} onClose={handleClose} maxWidth="md" fullWidth>
-      <DialogTitle>
+    <Dialog 
+      open={open} 
+      onClose={handleClose} 
+      maxWidth="md" 
+      fullWidth
+      PaperProps={{
+        sx: {
+          m: { xs: 1, sm: 2 },
+          maxHeight: { xs: '95vh', sm: '90vh' }
+        }
+      }}
+    >
+      <DialogTitle sx={{ p: { xs: 2, sm: 3 } }}>
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <AutoAwesome sx={{ color: '#F9A826', fontSize: 28 }} />
-            <Typography variant="h6" fontWeight={600}>
-              AI-Generated LinkedIn Article
-            </Typography>
-          </Box>
+          <Typography variant="h6" fontWeight={600} sx={{ fontSize: { xs: '1.1rem', sm: '1.25rem' } }}>
+            AI Article
+          </Typography>
           <IconButton onClick={handleClose} size="small">
             <Close />
           </IconButton>
         </Box>
       </DialogTitle>
-      <DialogContent>
+      <DialogContent sx={{ p: { xs: 2, sm: 3 } }}>
         {/* Original Idea */}
-        <Box sx={{ mb: 3 }}>
-          <Typography variant="subtitle2" color="text.secondary" gutterBottom fontWeight={600}>
-            Original Idea:
+        <Box sx={{ mb: 2 }}>
+          <Typography variant="caption" color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: 1, mb: 1, display: 'block' }}>
+            Original
           </Typography>
-          <Paper sx={{ p: 2, bgcolor: 'background.default', borderRadius: 2 }}>
-            <Typography variant="body2" color="text.primary">
+          <Box sx={{ p: 1.5, bgcolor: 'action.hover', borderRadius: 1, border: '1px solid', borderColor: 'divider' }}>
+            <Typography variant="body2" sx={{ fontSize: { xs: '0.875rem', sm: '0.9rem' } }}>
               {idea?.content}
             </Typography>
-          </Paper>
+          </Box>
         </Box>
 
-        {/* Generate New Version Section */}
-        <Box sx={{ mb: 3 }}>
-          <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-            <FormControl size="small" sx={{ minWidth: 200, flex: 1 }}>
-              <InputLabel>Select Tone</InputLabel>
+        {/* Generate Controls */}
+        <Box sx={{ mb: 2 }}>
+          <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+            <FormControl size="small" sx={{ minWidth: { xs: '48%', sm: 150 }, flex: { sm: 1 } }}>
+              <InputLabel>Tone</InputLabel>
               <Select
                 value={tone}
-                label="Select Tone"
+                label="Tone"
                 onChange={(e) => setTone(e.target.value)}
+                MenuProps={{
+                  PaperProps: {
+                    sx: {
+                      maxHeight: 300,
+                      '& .MuiMenuItem-root': {
+                        fontSize: '0.95rem',
+                        py: 1.5,
+                        minHeight: 48, // Better touch target
+                      }
+                    }
+                  }
+                }}
               >
                 <MenuItem value="default">Default</MenuItem>
                 <MenuItem value="professional">Professional</MenuItem>
@@ -277,26 +288,27 @@ const ArticleGeneratorModal = ({ open, onClose, idea, onGenerate, onPost, onSche
               </Select>
             </FormControl>
             
-            <FormControl component="fieldset" size="small">
-              <FormLabel component="legend" sx={{ fontSize: '0.75rem', mb: 0.5 }}>
-                Article Type
-              </FormLabel>
-              <RadioGroup
-                row
+            <FormControl size="small" sx={{ minWidth: { xs: '48%', sm: 150 }, flex: { sm: 1 } }}>
+              <InputLabel>Type</InputLabel>
+              <Select
                 value={includeSources ? 'with-sources' : 'free-form'}
+                label="Type"
                 onChange={(e) => setIncludeSources(e.target.value === 'with-sources')}
+                MenuProps={{
+                  PaperProps: {
+                    sx: {
+                      '& .MuiMenuItem-root': {
+                        fontSize: '0.95rem',
+                        py: 1.5,
+                        minHeight: 48, // Better touch target
+                      }
+                    }
+                  }
+                }}
               >
-                <FormControlLabel 
-                  value="free-form" 
-                  control={<Radio size="small" />} 
-                  label={<Typography variant="body2">Free Form</Typography>}
-                />
-                <FormControlLabel 
-                  value="with-sources" 
-                  control={<Radio size="small" />} 
-                  label={<Typography variant="body2">Include Sources</Typography>}
-                />
-              </RadioGroup>
+                <MenuItem value="free-form">Free Form</MenuItem>
+                <MenuItem value="with-sources">With Sources</MenuItem>
+              </Select>
             </FormControl>
             
             <Button
@@ -305,71 +317,63 @@ const ArticleGeneratorModal = ({ open, onClose, idea, onGenerate, onPost, onSche
               onClick={() => handleGenerate(versions.length > 0)}
               disabled={loading}
               sx={{
-                background: 'linear-gradient(135deg, #F9A826 0%, #E09620 100%)',
-                fontWeight: 600,
-                px: 3,
-                alignSelf: 'flex-end',
+                minWidth: { xs: '100%', sm: 180 },
+                flex: { xs: '1 1 100%', sm: 'none' },
               }}
             >
-              {versions.length > 0 ? 'Generate New Version' : 'Generate Article'}
+              {versions.length > 0 ? 'New Version' : 'Generate'}
             </Button>
           </Box>
-          {includeSources && (
-            <Alert severity="info" sx={{ mt: 2 }}>
-              The article will include credible web sources and links to support the content.
-            </Alert>
-          )}
         </Box>
 
-        <Divider sx={{ mb: 3 }} />
+        <Divider sx={{ mb: 2 }} />
 
         {/* Version List */}
         {loadingVersions ? (
-          <Box sx={{ display: 'flex', justifyContent: 'center', py: 3 }}>
-            <CircularProgress size={30} />
+          <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
+            <CircularProgress size={24} />
           </Box>
         ) : versions.length > 0 && !loading ? (
-          <Box sx={{ mb: 3 }}>
-            <Typography variant="subtitle2" color="text.secondary" gutterBottom fontWeight={600} sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-              <History fontSize="small" />
-              Article Versions ({versions.length})
+          <Box sx={{ mb: 2 }}>
+            <Typography variant="caption" color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: 1, mb: 1, display: 'block' }}>
+              Versions ({versions.length})
             </Typography>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 2 }}>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
               {versions.map((ver) => (
-                <Paper
+                <Box
                   key={ver._id}
                   onClick={() => handleVersionSelect(ver)}
                   sx={{
-                    p: 2,
+                    p: 1.5,
                     cursor: 'pointer',
-                    border: selectedVersion?._id === ver._id ? '2px solid #0077B5' : '1px solid #E0E0E0',
-                    borderRadius: 2,
-                    bgcolor: selectedVersion?._id === ver._id ? 'rgba(0, 119, 181, 0.02)' : 'white',
-                    transition: 'all 0.3s ease',
+                    border: '1px solid',
+                    borderColor: selectedVersion?._id === ver._id ? 'primary.main' : 'divider',
+                    borderRadius: 1,
+                    bgcolor: selectedVersion?._id === ver._id ? 'action.selected' : 'transparent',
+                    transition: 'border-color 0.2s',
                     '&:hover': {
-                      boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
-                      transform: 'translateY(-2px)',
+                      borderColor: 'primary.main',
                     },
                   }}
                 >
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                    <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 0.5 }}>
+                    <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'center', flexWrap: 'wrap' }}>
                       <Chip 
-                        label={`Version ${ver.version}`} 
+                        label={`V${ver.version}`} 
                         size="small" 
-                        color={selectedVersion?._id === ver._id ? 'primary' : 'default'}
+                        sx={{ height: 20, fontSize: '0.7rem' }}
                       />
                       <Chip 
                         label={ver.tone} 
                         size="small" 
                         variant="outlined"
-                        sx={{ textTransform: 'capitalize' }}
+                        sx={{ height: 20, fontSize: '0.7rem', textTransform: 'capitalize' }}
                       />
-                      <Typography variant="caption" color="text.secondary">
-                        {ver.characterCount} chars
+                      <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.7rem' }}>
+                        {ver.characterCount}ch
                       </Typography>
                     </Box>
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.7rem' }}>
                       {new Date(ver.createdAt).toLocaleDateString()}
                     </Typography>
                   </Box>
@@ -382,11 +386,12 @@ const ArticleGeneratorModal = ({ open, onClose, idea, onGenerate, onPost, onSche
                       display: '-webkit-box',
                       WebkitLineClamp: 2,
                       WebkitBoxOrient: 'vertical',
+                      fontSize: { xs: '0.8rem', sm: '0.875rem' },
                     }}
                   >
                     {ver.content}
                   </Typography>
-                </Paper>
+                </Box>
               ))}
             </Box>
           </Box>
@@ -394,20 +399,17 @@ const ArticleGeneratorModal = ({ open, onClose, idea, onGenerate, onPost, onSche
 
         {/* Loading State */}
         {loading && (
-          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 5 }}>
-            <CircularProgress sx={{ mb: 2 }} />
-            <Typography variant="body2" color="text.secondary">
-              Generating professional LinkedIn article with Gemini AI...
-            </Typography>
-            <Typography variant="caption" color="text.secondary" sx={{ mt: 1 }}>
-              This may take a few moments
+          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 4 }}>
+            <CircularProgress size={32} sx={{ mb: 1.5 }} />
+            <Typography variant="body2" color="text.secondary" sx={{ fontSize: { xs: '0.875rem', sm: '0.95rem' } }}>
+              Generating article...
             </Typography>
           </Box>
         )}
 
         {/* Error State */}
         {error && (
-          <Alert severity="error" sx={{ mb: 2 }}>
+          <Alert severity="error" sx={{ mb: 2, fontSize: { xs: '0.875rem', sm: '0.95rem' } }}>
             {error}
           </Alert>
         )}
@@ -415,57 +417,65 @@ const ArticleGeneratorModal = ({ open, onClose, idea, onGenerate, onPost, onSche
         {/* Selected Article Display */}
         {!loading && selectedVersion && article && (
           <Box>
-            <Divider sx={{ mb: 3 }} />
-
             {/* TagSet Selection (Pro Feature) */}
             {hasPro && tagSets.length > 0 && (
-              <Box sx={{ mb: 3, p: 2, bgcolor: 'background.default', borderRadius: 2 }}>
-                <Typography variant="subtitle2" fontWeight={600} sx={{ mb: 1 }}>
-                  Add Hashtags & Mentions
+              <Box sx={{ mb: 2, p: 1.5, bgcolor: 'action.hover', borderRadius: 1 }}>
+                <Typography variant="caption" color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: 1, mb: 1, display: 'block' }}>
+                  Add Tags (Pro)
                 </Typography>
-                <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-                  <FormControl size="small" sx={{ minWidth: 200, flex: 1 }}>
-                    <InputLabel>Select Tag Set</InputLabel>
+                <Box sx={{ display: 'flex', gap: 1, flexDirection: { xs: 'column', sm: 'row' } }}>
+                  <FormControl size="small" sx={{ flex: 1 }}>
+                    <InputLabel>Tag Set</InputLabel>
                     <Select
                       value={selectedTagSet}
                       onChange={(e) => setSelectedTagSet(e.target.value)}
-                      label="Select Tag Set"
+                      label="Tag Set"
+                      MenuProps={{
+                        PaperProps: {
+                          sx: {
+                            maxHeight: 300,
+                            '& .MuiMenuItem-root': {
+                              fontSize: '0.95rem',
+                              py: 1.5,
+                              minHeight: 48, // Better touch target
+                            }
+                          }
+                        }
+                      }}
                     >
                       <MenuItem value="">
                         <em>None</em>
                       </MenuItem>
                       {tagSets.map((ts) => (
                         <MenuItem key={ts._id} value={ts._id}>
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                            {ts.name}
-                            {ts.isDefault && <Chip label="Default" size="small" color="primary" />}
-                          </Box>
+                          {ts.name} {ts.isDefault && '★'}
                         </MenuItem>
                       ))}
                     </Select>
                   </FormControl>
                   <Button
                     variant="outlined"
+                    size="small"
                     onClick={handleAppendTagSet}
                     disabled={!selectedTagSet || !article}
-                    startIcon={<Tag />}
+                    sx={{ minWidth: { xs: 'auto', sm: 100 } }}
                   >
-                    Append to Article
+                    Append
                   </Button>
                 </Box>
                 {selectedTagSet && (
-                  <Box sx={{ mt: 1 }}>
+                  <Box sx={{ mt: 1, display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
                     {(() => {
                       const ts = tagSets.find(t => t._id === selectedTagSet);
                       return ts && (
-                        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                          {ts.hashtags?.map((tag, idx) => (
-                            <Chip key={`h-${idx}`} label={tag} size="small" color="primary" variant="outlined" />
+                        <>
+                          {ts.hashtags?.slice(0, 3).map((tag, idx) => (
+                            <Chip key={`h-${idx}`} label={tag} size="small" sx={{ height: 20, fontSize: '0.7rem' }} />
                           ))}
-                          {ts.mentions?.map((mention, idx) => (
-                            <Chip key={`m-${idx}`} label={mention} size="small" color="secondary" variant="outlined" />
-                          ))}
-                        </Box>
+                          {ts.hashtags?.length > 3 && (
+                            <Chip label={`+${ts.hashtags.length - 3}`} size="small" sx={{ height: 20, fontSize: '0.7rem' }} />
+                          )}
+                        </>
                       );
                     })()}
                   </Box>
@@ -473,41 +483,36 @@ const ArticleGeneratorModal = ({ open, onClose, idea, onGenerate, onPost, onSche
               </Box>
             )}
 
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-              <Typography variant="subtitle1" fontWeight={600}>
-                Full Article Preview
+            <Divider sx={{ mb: 2 }} />
+
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
+              <Typography variant="subtitle2" fontWeight={600} sx={{ fontSize: { xs: '0.95rem', sm: '1rem' } }}>
+                Article Preview
               </Typography>
-              <Tooltip title={copied ? "Copied!" : "Copy to clipboard"}>
-                <IconButton onClick={handleCopy} size="small" color={copied ? "success" : "primary"}>
-                  {copied ? <CheckCircle /> : <ContentCopy />}
-                </IconButton>
-              </Tooltip>
+              <IconButton onClick={handleCopy} size="small">
+                {copied ? <CheckCircle color="success" fontSize="small" /> : <ContentCopy fontSize="small" />}
+              </IconButton>
             </Box>
-            <Paper 
+            <Box 
               sx={{ 
-                p: 3, 
-                bgcolor: 'white',
-                borderRadius: 2,
-                border: '2px solid #0077B5',
-                boxShadow: '0 4px 12px rgba(0, 119, 181, 0.1)',
-                maxHeight: '400px',
+                p: { xs: 1.5, sm: 2 }, 
+                bgcolor: 'background.paper',
+                borderRadius: 1,
+                border: '1px solid',
+                borderColor: 'divider',
+                maxHeight: { xs: '300px', sm: '400px' },
                 overflow: 'auto',
               }}
             >
               <Typography 
-                variant="body1" 
+                variant="body2" 
                 sx={{ 
                   whiteSpace: 'pre-wrap',
                   lineHeight: 1.6,
-                  fontFamily: 'Inter, sans-serif',
+                  fontSize: { xs: '0.875rem', sm: '0.95rem' },
                 }}
               >
                 {article}
-              </Typography>
-            </Paper>
-            <Box sx={{ mt: 2, p: 2, bgcolor: 'background.default', borderRadius: 2 }}>
-              <Typography variant="caption" color="text.secondary">
-                💡 AI-optimized for LinkedIn engagement. Review and customize before posting.
               </Typography>
             </Box>
           </Box>
@@ -515,86 +520,73 @@ const ArticleGeneratorModal = ({ open, onClose, idea, onGenerate, onPost, onSche
       </DialogContent>
       
       {/* Schedule Date/Time Picker Dialog */}
-      <Dialog open={scheduleDialogOpen} onClose={() => setScheduleDialogOpen(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>Schedule Post</DialogTitle>
-        <DialogContent>
-          <Box sx={{ pt: 2 }}>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-              Choose when you want to publish this article to LinkedIn
-            </Typography>
-
-            <TextField
-              fullWidth
-              label="Date & Time"
-              type="datetime-local"
-              value={scheduledDateTime}
-              onChange={(e) => setScheduledDateTime(e.target.value)}
-              InputLabelProps={{
-                shrink: true,
-              }}
-              inputProps={{
-                min: (() => {
-                  // Get current time in local timezone
-                  const now = new Date();
-                  const year = now.getFullYear();
-                  const month = String(now.getMonth() + 1).padStart(2, '0');
-                  const day = String(now.getDate()).padStart(2, '0');
-                  const hours = String(now.getHours()).padStart(2, '0');
-                  const minutes = String(now.getMinutes()).padStart(2, '0');
-                  return `${year}-${month}-${day}T${hours}:${minutes}`;
-                })()
-              }}
-            />
-          </Box>
+      <Dialog 
+        open={scheduleDialogOpen} 
+        onClose={() => setScheduleDialogOpen(false)} 
+        maxWidth="xs" 
+        fullWidth
+        PaperProps={{
+          sx: { m: { xs: 1, sm: 2 } }
+        }}
+      >
+        <DialogTitle sx={{ p: { xs: 2, sm: 3 } }}>Schedule Post</DialogTitle>
+        <DialogContent sx={{ p: { xs: 2, sm: 3 } }}>
+          <TextField
+            fullWidth
+            label="Date & Time"
+            type="datetime-local"
+            size="small"
+            value={scheduledDateTime}
+            onChange={(e) => setScheduledDateTime(e.target.value)}
+            InputLabelProps={{
+              shrink: true,
+            }}
+            inputProps={{
+              min: (() => {
+                const now = new Date();
+                const year = now.getFullYear();
+                const month = String(now.getMonth() + 1).padStart(2, '0');
+                const day = String(now.getDate()).padStart(2, '0');
+                const hours = String(now.getHours()).padStart(2, '0');
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+                return `${year}-${month}-${day}T${hours}:${minutes}`;
+              })()
+            }}
+            sx={{ mt: 1 }}
+          />
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setScheduleDialogOpen(false)}>Cancel</Button>
+        <DialogActions sx={{ p: { xs: 2, sm: 3 }, pt: 0 }}>
+          <Button onClick={() => setScheduleDialogOpen(false)} size="small">Cancel</Button>
           <Button 
             variant="contained" 
+            size="small"
             onClick={handleScheduleConfirm}
             disabled={!scheduledDateTime}
-            sx={{
-              background: 'linear-gradient(135deg, #0077B5 0%, #00A3E0 100%)',
-            }}
           >
             Schedule
           </Button>
         </DialogActions>
       </Dialog>
 
-      <DialogActions sx={{ p: 3, pt: 2, display: 'flex', justifyContent: 'space-between' }}>
-        <Button onClick={handleClose} disabled={loading}>
-          Close
-        </Button>
-        <Box sx={{ display: 'flex', gap: 1 }}>
+      <DialogActions sx={{ p: { xs: 2, sm: 3 }, pt: 1, flexDirection: { xs: 'column', sm: 'row' }, gap: { xs: 1, sm: 0 } }}>
+        <Box sx={{ display: 'flex', gap: 1, width: { xs: '100%', sm: 'auto' } }}>
           {selectedVersion && article && !loading && (
             <>
               <Button
                 variant="outlined"
-                startIcon={<ContentCopy />}
-                onClick={handleCopy}
-                sx={{ px: 2 }}
-              >
-                {copied ? 'Copied!' : 'Copy'}
-              </Button>
-              <Button
-                variant="outlined"
-                color="primary"
+                size="small"
                 startIcon={<ScheduleIcon />}
                 onClick={handleScheduleClick}
-                sx={{ px: 2 }}
+                sx={{ flex: { xs: 1, sm: 'none' } }}
               >
                 Schedule
               </Button>
               <Button
                 variant="contained"
+                size="small"
                 startIcon={<Send />}
                 onClick={handlePost}
-                sx={{
-                  background: 'linear-gradient(135deg, #0077B5 0%, #00A3E0 100%)',
-                  px: 3,
-                  fontWeight: 600,
-                }}
+                sx={{ flex: { xs: 1, sm: 'none' } }}
               >
                 Post Now
               </Button>

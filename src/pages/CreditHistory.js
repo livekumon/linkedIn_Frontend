@@ -75,64 +75,64 @@ const CreditHistory = () => {
 
   return (
     <MainLayout>
-      <Container maxWidth="xl" sx={{ py: 4 }}>
+      <Container maxWidth="xl" sx={{ py: { xs: 2, sm: 4 }, px: { xs: 1, sm: 2 } }}>
         {/* Header */}
-        <Box sx={{ mb: 4 }}>
-          <Typography variant="h4" fontWeight={700} sx={{ mb: 0.5 }}>
-            Credit Usage History
+        <Box sx={{ mb: 3 }}>
+          <Typography variant="h5" fontWeight={700} sx={{ mb: 0.5, fontSize: { xs: '1.25rem', sm: '1.5rem' } }}>
+            Credit History
           </Typography>
-          <Typography variant="body1" color="text.secondary">
-            Track your AI credit consumption and generation patterns
+          <Typography variant="body2" color="text.secondary" sx={{ fontSize: { xs: '0.875rem', sm: '1rem' } }}>
+            Track your AI credit consumption
           </Typography>
         </Box>
 
-        {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
+        {error && <Alert severity="error" sx={{ mb: 2, fontSize: { xs: '0.875rem', sm: '0.95rem' } }}>{error}</Alert>}
 
         {/* Summary Cards */}
-        <Grid container spacing={3} sx={{ mb: 4 }}>
-          <Grid size={{ xs: 12, md: 4 }}>
-            <Card variant="outlined" sx={{ borderRadius: 2 }}>
-              <CardContent>
-                <Typography variant="caption" color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: 1 }}>
-                  Total Credits Used
+        <Grid container spacing={{ xs: 1, sm: 2 }} sx={{ mb: 3 }}>
+          <Grid size={{ xs: 4, sm: 4 }}>
+            <Card variant="outlined" sx={{ borderRadius: 1 }}>
+              <CardContent sx={{ p: { xs: 1.5, sm: 2.5 }, textAlign: 'center' }}>
+                <Typography variant="caption" color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: 1, fontSize: { xs: '0.65rem', sm: '0.75rem' }, display: 'block', mb: { xs: 0.5, sm: 1 } }}>
+                  Credits
                 </Typography>
-                <Typography variant="h3" fontWeight={700} sx={{ my: 1.5 }}>
+                <Typography variant="h4" fontWeight={700} sx={{ fontSize: { xs: '1.5rem', sm: '2.5rem' } }}>
                   {byIdea.summary?.totalCreditsUsed || 0}
                 </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Across {byIdea.summary?.totalIdeas || 0} ideas
+                <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.7rem', sm: '0.875rem' }, display: 'block', mt: { xs: 0.5, sm: 1 } }}>
+                  used
                 </Typography>
               </CardContent>
             </Card>
           </Grid>
 
-          <Grid size={{ xs: 12, md: 4 }}>
-            <Card variant="outlined" sx={{ borderRadius: 2 }}>
-              <CardContent>
-                <Typography variant="caption" color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: 1 }}>
-                  Articles Generated
+          <Grid size={{ xs: 4, sm: 4 }}>
+            <Card variant="outlined" sx={{ borderRadius: 1 }}>
+              <CardContent sx={{ p: { xs: 1.5, sm: 2.5 }, textAlign: 'center' }}>
+                <Typography variant="caption" color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: 1, fontSize: { xs: '0.65rem', sm: '0.75rem' }, display: 'block', mb: { xs: 0.5, sm: 1 } }}>
+                  Articles
                 </Typography>
-                <Typography variant="h3" fontWeight={700} sx={{ my: 1.5 }}>
+                <Typography variant="h4" fontWeight={700} sx={{ fontSize: { xs: '1.5rem', sm: '2.5rem' } }}>
                   {byArticle.summary?.totalArticlesGenerated || 0}
                 </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {byArticle.summary?.averageCreditsPerArticle || 0} avg per article
+                <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.7rem', sm: '0.875rem' }, display: 'block', mt: { xs: 0.5, sm: 1 } }}>
+                  generated
                 </Typography>
               </CardContent>
             </Card>
           </Grid>
 
-          <Grid size={{ xs: 12, md: 4 }}>
-            <Card variant="outlined" sx={{ borderRadius: 2 }}>
-              <CardContent>
-                <Typography variant="caption" color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: 1 }}>
-                  Ideas with AI
+          <Grid size={{ xs: 4, sm: 4 }}>
+            <Card variant="outlined" sx={{ borderRadius: 1 }}>
+              <CardContent sx={{ p: { xs: 1.5, sm: 2.5 }, textAlign: 'center' }}>
+                <Typography variant="caption" color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: 1, fontSize: { xs: '0.65rem', sm: '0.75rem' }, display: 'block', mb: { xs: 0.5, sm: 1 } }}>
+                  Ideas
                 </Typography>
-                <Typography variant="h3" fontWeight={700} sx={{ my: 1.5 }}>
+                <Typography variant="h4" fontWeight={700} sx={{ fontSize: { xs: '1.5rem', sm: '2.5rem' } }}>
                   {byIdea.summary?.ideasWithAI || 0}
                 </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {byIdea.summary?.averageCreditsPerIdea || 0} avg per idea
+                <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.7rem', sm: '0.875rem' }, display: 'block', mt: { xs: 0.5, sm: 1 } }}>
+                  with AI
                 </Typography>
               </CardContent>
             </Card>
@@ -144,86 +144,78 @@ const CreditHistory = () => {
           <Tabs 
             value={tabValue} 
             onChange={handleTabChange} 
+            variant="fullWidth"
             sx={{ 
               borderBottom: 1, 
               borderColor: 'divider',
+              minHeight: { xs: 48, sm: 56 },
+              '& .MuiTab-root': {
+                fontSize: { xs: '0.85rem', sm: '0.95rem' },
+                minHeight: { xs: 48, sm: 56 },
+                py: { xs: 1.5, sm: 2 }
+              }
             }}
           >
-            <Tab label="By Idea" />
-            <Tab label="By Article" />
-            <Tab label="All Transactions" />
+            <Tab label="Ideas" />
+            <Tab label="Articles" />
+            <Tab label="Transactions" />
           </Tabs>
 
           {/* By Idea Tab */}
           {tabValue === 0 && (
-            <Box sx={{ p: 3 }}>
+            <Box sx={{ p: { xs: 2, sm: 3 } }}>
               {byIdea.ideas?.length > 0 ? (
-                <Stack spacing={2}>
+                <Stack spacing={0}>
                   {byIdea.ideas.map((idea) => (
-                    <Card key={idea._id} variant="outlined" sx={{ borderRadius: 1 }}>
-                      <CardContent>
-                        {/* Idea Header */}
-                        <Typography variant="h6" fontWeight={600} sx={{ mb: 0.5 }}>
-                          {idea.title}
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                    <Box 
+                      key={idea._id}
+                      sx={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: 2,
+                        py: 2,
+                        borderBottom: '1px solid',
+                        borderColor: 'divider',
+                        '&:last-child': { borderBottom: 'none' }
+                      }}
+                    >
+                      <Box sx={{ flex: 1, minWidth: 0 }}>
+                        <Typography 
+                          variant="body2" 
+                          fontWeight={500}
+                          sx={{ 
+                            mb: 0.5,
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            display: '-webkit-box',
+                            WebkitLineClamp: 2,
+                            WebkitBoxOrient: 'vertical',
+                            fontSize: { xs: '0.875rem', sm: '0.95rem' }
+                          }}
+                        >
                           {idea.content}
                         </Typography>
-
-                        {/* Stats */}
-                        <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
-                          <Chip label={idea.status} size="small" variant="outlined" />
-                          <Chip label={`${idea.creditsUsed} credits`} size="small" />
-                          <Chip label={`${idea.aiGenerationCount} gen`} size="small" variant="outlined" />
-                        </Stack>
-
-                        {/* Transactions */}
-                        {idea.transactions?.length > 0 && (
-                          <>
-                            <Divider sx={{ my: 2 }} />
-                            <Typography variant="caption" color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: 1, mb: 1.5, display: 'block' }}>
-                              Transactions
-                            </Typography>
-                            <Stack spacing={1}>
-                              {idea.transactions.map((tx) => (
-                                <Box 
-                                  key={tx._id}
-                                  sx={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'space-between',
-                                    py: 1,
-                                    borderBottom: '1px solid',
-                                    borderColor: 'divider',
-                                    '&:last-child': { borderBottom: 'none' }
-                                  }}
-                                >
-                                  <Box sx={{ flex: 1 }}>
-                                    <Typography variant="body2" fontWeight={600}>
-                                      {tx.transactionType === 'add' ? '+' : '-'}{tx.creditsChanged}
-                                    </Typography>
-                                    <Typography variant="caption" color="text.secondary">
-                                      {new Date(tx.createdAt).toLocaleString()}
-                                    </Typography>
-                                  </Box>
-                                  <Chip label={tx.reason} size="small" variant="outlined" />
-                                </Box>
-                              ))}
-                            </Stack>
-                          </>
-                        )}
-                      </CardContent>
-                    </Card>
+                        <Typography variant="caption" color="text.secondary">
+                          {idea.aiGenerationCount} generations
+                        </Typography>
+                      </Box>
+                      <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
+                        <Typography variant="h6" fontWeight={700}>
+                          {idea.creditsUsed}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          credits
+                        </Typography>
+                      </Box>
+                    </Box>
                   ))}
                 </Stack>
               ) : (
-                <Box sx={{ textAlign: 'center', py: 8 }}>
-                  <LightbulbOutlined sx={{ fontSize: 64, color: 'text.disabled', mb: 2 }} />
-                  <Typography variant="h6" color="text.secondary" fontWeight={600}>
-                    No ideas with AI credit usage yet
-                  </Typography>
+                <Box sx={{ textAlign: 'center', py: 6 }}>
+                  <LightbulbOutlined sx={{ fontSize: 48, color: 'text.disabled', mb: 1 }} />
                   <Typography variant="body2" color="text.secondary">
-                    Start generating AI articles to see your credit history
+                    No ideas with AI credit usage yet
                   </Typography>
                 </Box>
               )}
@@ -232,48 +224,60 @@ const CreditHistory = () => {
 
           {/* By Article Tab */}
           {tabValue === 1 && (
-            <Box sx={{ p: 3 }}>
+            <Box sx={{ p: { xs: 2, sm: 3 } }}>
               {byArticle.articles?.length > 0 ? (
-                <Stack spacing={2}>
+                <Stack spacing={0}>
                   {byArticle.articles.map((article) => (
-                    <Card key={article._id} variant="outlined" sx={{ borderRadius: 1 }}>
-                      <CardContent>
-                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1.5 }}>
-                          <Typography variant="h6" fontWeight={600}>
-                            {article.ideaTitle}
-                          </Typography>
-                          <Chip label={`${article.creditsUsed}`} size="small" />
-                        </Box>
-                        
-                        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                          {article.article?.content?.substring(0, 150) || 'No preview'}...
+                    <Box 
+                      key={article._id}
+                      sx={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: 2,
+                        py: 2,
+                        borderBottom: '1px solid',
+                        borderColor: 'divider',
+                        '&:last-child': { borderBottom: 'none' }
+                      }}
+                    >
+                      <Box sx={{ flex: 1, minWidth: 0 }}>
+                        <Typography 
+                          variant="body2" 
+                          fontWeight={500}
+                          sx={{ 
+                            mb: 0.5,
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            display: '-webkit-box',
+                            WebkitLineClamp: 2,
+                            WebkitBoxOrient: 'vertical',
+                            fontSize: { xs: '0.875rem', sm: '0.95rem' }
+                          }}
+                        >
+                          {article.ideaTitle}
                         </Typography>
-
-                        <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
-                          <Typography variant="caption" color="text.secondary">
-                            {new Date(article.generatedAt).toLocaleDateString()}
-                          </Typography>
-                          {article.article?.tone && (
-                            <>
-                              <Typography variant="caption" color="text.secondary">•</Typography>
-                              <Typography variant="caption" color="text.secondary">
-                                {article.article.tone}
-                              </Typography>
-                            </>
-                          )}
-                        </Box>
-                      </CardContent>
-                    </Card>
+                        <Typography variant="caption" color="text.secondary">
+                          {new Date(article.generatedAt).toLocaleDateString()}
+                          {article.article?.tone && ` • ${article.article.tone}`}
+                        </Typography>
+                      </Box>
+                      <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
+                        <Typography variant="h6" fontWeight={700}>
+                          {article.creditsUsed}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          credits
+                        </Typography>
+                      </Box>
+                    </Box>
                   ))}
                 </Stack>
               ) : (
-                <Box sx={{ textAlign: 'center', py: 8 }}>
-                  <Article sx={{ fontSize: 64, color: 'text.disabled', mb: 2 }} />
-                  <Typography variant="h6" color="text.secondary" fontWeight={600}>
-                    No articles generated yet
-                  </Typography>
+                <Box sx={{ textAlign: 'center', py: 6 }}>
+                  <Article sx={{ fontSize: 48, color: 'text.disabled', mb: 1 }} />
                   <Typography variant="body2" color="text.secondary">
-                    Generate your first AI article to see it here
+                    No articles generated yet
                   </Typography>
                 </Box>
               )}
@@ -282,7 +286,7 @@ const CreditHistory = () => {
 
           {/* All Transactions Tab */}
           {tabValue === 2 && (
-            <Box sx={{ p: 3 }}>
+            <Box sx={{ p: { xs: 2, sm: 3 } }}>
               <AllTransactionsView />
             </Box>
           )}
@@ -322,13 +326,10 @@ const AllTransactionsView = () => {
 
   if (transactions.length === 0) {
     return (
-      <Box sx={{ textAlign: 'center', py: 8 }}>
-        <TimelineIcon sx={{ fontSize: 64, color: 'text.disabled', mb: 2 }} />
-        <Typography variant="h6" color="text.secondary" fontWeight={600}>
-          No transactions yet
-        </Typography>
+      <Box sx={{ textAlign: 'center', py: 6 }}>
+        <TimelineIcon sx={{ fontSize: 48, color: 'text.disabled', mb: 1 }} />
         <Typography variant="body2" color="text.secondary">
-          Your credit transaction history will appear here
+          No transactions yet
         </Typography>
       </Box>
     );
@@ -343,23 +344,30 @@ const AllTransactionsView = () => {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
+            gap: 2,
             py: 2,
-            px: 0,
             borderBottom: '1px solid',
             borderColor: 'divider',
             '&:last-child': { borderBottom: 'none' }
           }}
         >
-          <Box sx={{ flex: 1 }}>
-            <Typography variant="body1" fontWeight={600}>
-              {tx.transactionType === 'add' ? '+' : '-'}{tx.creditsChanged} credits
+          <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Typography 
+              variant="body2" 
+              fontWeight={600}
+              sx={{ 
+                mb: 0.5,
+                fontSize: { xs: '0.875rem', sm: '0.95rem' }
+              }}
+            >
+              {tx.transactionType === 'add' ? '+' : '-'}{tx.creditsChanged}
             </Typography>
-            <Typography variant="caption" color="text.secondary">
-              {new Date(tx.createdAt).toLocaleString()} • {tx.reason}
+            <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.75rem', sm: '0.8rem' } }}>
+              {new Date(tx.createdAt).toLocaleDateString()} • {tx.reason}
             </Typography>
           </Box>
-          <Box sx={{ textAlign: 'right' }}>
-            <Typography variant="body2" fontWeight={600}>
+          <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
+            <Typography variant="h6" fontWeight={700}>
               {tx.creditsAfterTransaction}
             </Typography>
             <Typography variant="caption" color="text.secondary">

@@ -16,6 +16,8 @@ import {
   DialogContent,
   DialogActions,
   Grid,
+  IconButton,
+  Tooltip,
 } from '@mui/material';
 import {
   LinkedIn,
@@ -125,25 +127,22 @@ const LinkedInConnections = () => {
       <Container maxWidth="lg">
         <Box sx={{ py: 4 }}>
           {/* Header */}
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center' }}>
-              <LinkedIn sx={{ fontSize: 40, color: '#0077B5', mr: 2 }} />
-              <Box>
-                <Typography variant="h4" fontWeight={700}>
-                  LinkedIn Connections
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Manage your LinkedIn account connections
-                </Typography>
-              </Box>
-            </Box>
-            <Button
-              variant="contained"
-              startIcon={<Add />}
-              onClick={handleAddConnectionClick}
-            >
-              Add Connection
-            </Button>
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', mb: 4 }}>
+            <Tooltip title="Add Connection">
+              <IconButton
+                color="primary"
+                onClick={handleAddConnectionClick}
+                sx={{
+                  bgcolor: 'primary.main',
+                  color: 'white',
+                  '&:hover': {
+                    bgcolor: 'primary.dark',
+                  }
+                }}
+              >
+                <Add />
+              </IconButton>
+            </Tooltip>
           </Box>
 
           {/* Messages */}
