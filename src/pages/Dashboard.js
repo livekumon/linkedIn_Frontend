@@ -112,26 +112,29 @@ const Dashboard = () => {
           }}>
             {/* Total Ideas */}
             <Card 
-              variant="outlined"
               onClick={() => navigate('/ideas')}
               sx={{
-                borderRadius: 1,
+                borderRadius: 2,
                 minWidth: { xs: 140, sm: 200 },
                 cursor: 'pointer',
-                transition: 'border-color 0.2s',
+                border: '2px solid',
+                borderColor: '#5B7C99',
+                bgcolor: 'rgba(91, 124, 153, 0.05)',
+                transition: 'all 0.2s',
                 '&:hover': {
-                  borderColor: 'primary.main',
+                  boxShadow: '0 4px 12px rgba(91, 124, 153, 0.25)',
+                  transform: 'translateY(-2px)',
                 },
               }}
             >
               <CardContent sx={{ p: { xs: 2, sm: 2.5 }, textAlign: 'center' }}>
-                <Typography variant="caption" color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: 1, fontSize: { xs: '0.65rem', sm: '0.75rem' }, display: 'block', mb: { xs: 0.5, sm: 1 } }}>
+                <Typography variant="caption" sx={{ textTransform: 'uppercase', letterSpacing: 1, fontSize: { xs: '0.65rem', sm: '0.75rem' }, display: 'block', mb: { xs: 0.5, sm: 1 }, color: '#5B7C99', fontWeight: 600 }}>
                   Ideas
                 </Typography>
-                <Typography variant="h3" fontWeight={700} sx={{ fontSize: { xs: '2rem', sm: '2.5rem' } }}>
+                <Typography variant="h3" fontWeight={700} sx={{ fontSize: { xs: '2rem', sm: '2.5rem' }, color: '#5B7C99' }}>
                   {totalIdeas}
                 </Typography>
-                <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.7rem', sm: '0.875rem' }, display: 'block', mt: { xs: 0.5, sm: 1 } }}>
+                <Typography variant="caption" sx={{ fontSize: { xs: '0.7rem', sm: '0.875rem' }, display: 'block', mt: { xs: 0.5, sm: 1 }, color: '#5B7C99' }}>
                   total
                 </Typography>
               </CardContent>
@@ -139,20 +142,22 @@ const Dashboard = () => {
 
             {/* LinkedIn Posts */}
             <Card 
-              variant="outlined"
               sx={{
-                borderRadius: 1,
+                borderRadius: 2,
                 minWidth: { xs: 140, sm: 200 },
+                border: '2px solid',
+                borderColor: '#0077B5',
+                bgcolor: 'rgba(0, 119, 181, 0.05)',
               }}
             >
               <CardContent sx={{ p: { xs: 2, sm: 2.5 }, textAlign: 'center' }}>
-                <Typography variant="caption" color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: 1, fontSize: { xs: '0.65rem', sm: '0.75rem' }, display: 'block', mb: { xs: 0.5, sm: 1 } }}>
+                <Typography variant="caption" sx={{ textTransform: 'uppercase', letterSpacing: 1, fontSize: { xs: '0.65rem', sm: '0.75rem' }, display: 'block', mb: { xs: 0.5, sm: 1 }, color: '#0077B5', fontWeight: 600 }}>
                   Posts
                 </Typography>
-                <Typography variant="h3" fontWeight={700} sx={{ fontSize: { xs: '2rem', sm: '2.5rem' } }}>
+                <Typography variant="h3" fontWeight={700} sx={{ fontSize: { xs: '2rem', sm: '2.5rem' }, color: '#0077B5' }}>
                   {linkedInPosts}
                 </Typography>
-                <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.7rem', sm: '0.875rem' }, display: 'block', mt: { xs: 0.5, sm: 1 } }}>
+                <Typography variant="caption" sx={{ fontSize: { xs: '0.7rem', sm: '0.875rem' }, display: 'block', mt: { xs: 0.5, sm: 1 }, color: '#0077B5' }}>
                   published
                 </Typography>
               </CardContent>
@@ -160,20 +165,22 @@ const Dashboard = () => {
 
             {/* AI Generated */}
             <Card 
-              variant="outlined"
               sx={{
-                borderRadius: 1,
+                borderRadius: 2,
                 minWidth: { xs: 140, sm: 200 },
+                border: '2px solid',
+                borderColor: '#6B4C9A',
+                bgcolor: 'rgba(107, 76, 154, 0.05)',
               }}
             >
               <CardContent sx={{ p: { xs: 2, sm: 2.5 }, textAlign: 'center' }}>
-                <Typography variant="caption" color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: 1, fontSize: { xs: '0.65rem', sm: '0.75rem' }, display: 'block', mb: { xs: 0.5, sm: 1 } }}>
+                <Typography variant="caption" sx={{ textTransform: 'uppercase', letterSpacing: 1, fontSize: { xs: '0.65rem', sm: '0.75rem' }, display: 'block', mb: { xs: 0.5, sm: 1 }, color: '#6B4C9A', fontWeight: 600 }}>
                   AI Articles
                 </Typography>
-                <Typography variant="h3" fontWeight={700} sx={{ fontSize: { xs: '2rem', sm: '2.5rem' } }}>
+                <Typography variant="h3" fontWeight={700} sx={{ fontSize: { xs: '2rem', sm: '2.5rem' }, color: '#6B4C9A' }}>
                   {aiGenerated}
                 </Typography>
-                <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.7rem', sm: '0.875rem' }, display: 'block', mt: { xs: 0.5, sm: 1 } }}>
+                <Typography variant="caption" sx={{ fontSize: { xs: '0.7rem', sm: '0.875rem' }, display: 'block', mt: { xs: 0.5, sm: 1 }, color: '#6B4C9A' }}>
                   generated
                 </Typography>
               </CardContent>
@@ -181,20 +188,22 @@ const Dashboard = () => {
 
             {/* Scheduled */}
             <Card 
-              variant="outlined"
               sx={{
-                borderRadius: 1,
+                borderRadius: 2,
                 minWidth: { xs: 140, sm: 200 },
+                border: '2px solid',
+                borderColor: '#2E7D32',
+                bgcolor: 'rgba(46, 125, 50, 0.05)',
               }}
             >
               <CardContent sx={{ p: { xs: 2, sm: 2.5 }, textAlign: 'center' }}>
-                <Typography variant="caption" color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: 1, fontSize: { xs: '0.65rem', sm: '0.75rem' }, display: 'block', mb: { xs: 0.5, sm: 1 } }}>
+                <Typography variant="caption" sx={{ textTransform: 'uppercase', letterSpacing: 1, fontSize: { xs: '0.65rem', sm: '0.75rem' }, display: 'block', mb: { xs: 0.5, sm: 1 }, color: '#2E7D32', fontWeight: 600 }}>
                   Scheduled
                 </Typography>
-                <Typography variant="h3" fontWeight={700} sx={{ fontSize: { xs: '2rem', sm: '2.5rem' } }}>
+                <Typography variant="h3" fontWeight={700} sx={{ fontSize: { xs: '2rem', sm: '2.5rem' }, color: '#2E7D32' }}>
                   {scheduled}
                 </Typography>
-                <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.7rem', sm: '0.875rem' }, display: 'block', mt: { xs: 0.5, sm: 1 } }}>
+                <Typography variant="caption" sx={{ fontSize: { xs: '0.7rem', sm: '0.875rem' }, display: 'block', mt: { xs: 0.5, sm: 1 }, color: '#2E7D32' }}>
                   posts
                 </Typography>
               </CardContent>
@@ -206,17 +215,29 @@ const Dashboard = () => {
         <Grid container spacing={{ xs: 2, sm: 3 }} sx={{ mb: 4 }}>
           {/* AI Credits Card */}
           <Grid size={{ xs: 12, md: 6 }}>
-            <Card variant="outlined" sx={{ borderRadius: 1, height: '100%' }}>
+            <Card 
+              sx={{ 
+                borderRadius: 2, 
+                height: '100%',
+                border: '2px solid',
+                borderColor: '#6366F1',
+                bgcolor: 'rgba(99, 102, 241, 0.05)',
+              }}
+            >
               <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
-                  <Typography variant="subtitle1" fontWeight={600} sx={{ fontSize: { xs: '0.95rem', sm: '1.1rem' } }}>
+                  <Typography variant="subtitle1" fontWeight={700} sx={{ fontSize: { xs: '0.95rem', sm: '1.1rem' }, color: '#6366F1' }}>
                     AI Credits
                   </Typography>
                   <Button 
                     size="small" 
-                    variant="outlined"
+                    variant="contained"
                     onClick={() => navigate('/subscriptions')}
-                    sx={{ fontSize: { xs: '0.75rem', sm: '0.875rem' } }}
+                    sx={{ 
+                      fontSize: { xs: '0.75rem', sm: '0.875rem' },
+                      bgcolor: '#6366F1',
+                      '&:hover': { bgcolor: '#4F46E5' }
+                    }}
                   >
                     Buy
                   </Button>
@@ -227,7 +248,7 @@ const Dashboard = () => {
                     <Typography variant="body2" color="text.secondary">
                       Available Credits
                     </Typography>
-                    <Typography variant="h5" fontWeight={600} color="primary">
+                    <Typography variant="h5" fontWeight={700} sx={{ color: '#6366F1' }}>
                       {credits.remaining || 0} / {credits.total || 0}
                     </Typography>
                   </Box>
@@ -235,11 +256,14 @@ const Dashboard = () => {
                     variant="determinate" 
                     value={100 - (credits.usagePercentage || 0)}
                     sx={{ 
-                      height: 8, 
-                      borderRadius: 4,
-                      bgcolor: 'grey.200',
+                      height: 10, 
+                      borderRadius: 10,
+                      bgcolor: 'rgba(99, 102, 241, 0.1)',
                       '& .MuiLinearProgress-bar': {
-                        bgcolor: credits.usagePercentage > 80 ? 'error.main' : credits.usagePercentage > 50 ? 'warning.main' : 'success.main'
+                        borderRadius: 10,
+                        background: credits.usagePercentage > 80 ? 'linear-gradient(90deg, #DC2626 0%, #EF4444 100%)' : 
+                                   credits.usagePercentage > 50 ? 'linear-gradient(90deg, #F59E0B 0%, #FBBF24 100%)' : 
+                                   'linear-gradient(90deg, #059669 0%, #10B981 100%)'
                       }
                     }}
                   />
@@ -289,9 +313,17 @@ const Dashboard = () => {
 
           {/* Payments Card */}
           <Grid size={{ xs: 12, md: 6 }}>
-            <Card variant="outlined" sx={{ borderRadius: 1, height: '100%' }}>
+            <Card 
+              sx={{ 
+                borderRadius: 2, 
+                height: '100%',
+                border: '2px solid',
+                borderColor: '#0891B2',
+                bgcolor: 'rgba(8, 145, 178, 0.05)',
+              }}
+            >
               <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
-                <Typography variant="subtitle1" fontWeight={600} sx={{ mb: 2, fontSize: { xs: '0.95rem', sm: '1.1rem' } }}>
+                <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 2, fontSize: { xs: '0.95rem', sm: '1.1rem' }, color: '#0891B2' }}>
                   Payment History
                 </Typography>
 
@@ -353,14 +385,16 @@ const Dashboard = () => {
           {/* Ideas by Status */}
           <Grid size={{ xs: 12, lg: 8 }}>
             <Card 
-              variant="outlined"
               sx={{ 
-                borderRadius: 1,
+                borderRadius: 2,
                 height: '100%',
+                border: '2px solid',
+                borderColor: '#64748B',
+                bgcolor: 'rgba(100, 116, 139, 0.05)',
               }}
             >
               <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
-                <Typography variant="subtitle1" fontWeight={600} sx={{ mb: 2, fontSize: { xs: '0.95rem', sm: '1.1rem' } }}>
+                <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 2, fontSize: { xs: '0.95rem', sm: '1.1rem' }, color: '#64748B' }}>
                   Ideas by Status
                 </Typography>
                 
@@ -395,62 +429,20 @@ const Dashboard = () => {
             </Card>
           </Grid>
 
-        <Grid container spacing={{ xs: 2, sm: 3 }}>
-          {/* Ideas by Status */}
-          <Grid size={{ xs: 12, lg: 8 }}>
-            <Card 
-              variant="outlined"
-              sx={{ 
-                borderRadius: 1,
-                height: '100%',
-              }}
-            >
-              <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
-                <Typography variant="subtitle1" fontWeight={600} sx={{ mb: 2, fontSize: { xs: '0.95rem', sm: '1.1rem' } }}>
-                  Ideas by Status
-                </Typography>
-                
-                <Stack spacing={0}>
-                  {Object.entries(stats).map(([status, count]) => {
-                    return (
-                      <Box 
-                        key={status}
-                        sx={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          py: 1.5,
-                          borderBottom: '1px solid',
-                          borderColor: 'divider',
-                          '&:last-child': { borderBottom: 'none' }
-                        }}
-                      >
-                        <Typography variant="body2" sx={{ textTransform: 'capitalize', fontSize: { xs: '0.875rem', sm: '0.95rem' } }}>
-                          {status.replace('_', ' ')}
-                        </Typography>
-                        <Typography variant="h6" fontWeight={600}>
-                          {count}
-                        </Typography>
-                      </Box>
-                    );
-                  })}
-                </Stack>
-              </CardContent>
-            </Card>
-          </Grid>
-
           {/* Sidebar */}
           <Grid size={{ xs: 12, lg: 4 }}>
             <Stack spacing={{ xs: 2, sm: 3 }}>
               {/* Quick Actions */}
               <Card 
-                variant="outlined"
                 sx={{ 
-                  borderRadius: 1,
+                  borderRadius: 2,
+                  border: '2px solid',
+                borderColor: '#6366F1',
+                bgcolor: 'rgba(99, 102, 241, 0.05)',
                 }}
               >
                 <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
-                  <Typography variant="subtitle1" fontWeight={600} sx={{ mb: 2, fontSize: { xs: '0.95rem', sm: '1.1rem' } }}>
+                  <Typography variant="subtitle1" fontWeight={700} sx={{ mb: 2, fontSize: { xs: '0.95rem', sm: '1.1rem' }, color: '#6366F1' }}>
                     Quick Actions
                   </Typography>
                   <Stack spacing={1}>
@@ -461,7 +453,9 @@ const Dashboard = () => {
                       onClick={() => navigate('/ideas')}
                       sx={{ 
                         py: 1.5,
-                        fontSize: { xs: '0.875rem', sm: '0.95rem' }
+                        fontSize: { xs: '0.875rem', sm: '0.95rem' },
+                        bgcolor: '#6366F1',
+                        '&:hover': { bgcolor: '#4F46E5' }
                       }}
                     >
                       Create Idea
@@ -473,7 +467,13 @@ const Dashboard = () => {
                       onClick={() => navigate('/favorites')}
                       sx={{ 
                         py: 1.5,
-                        fontSize: { xs: '0.875rem', sm: '0.95rem' }
+                        fontSize: { xs: '0.875rem', sm: '0.95rem' },
+                        borderColor: '#6366F1',
+                        color: '#6366F1',
+                        '&:hover': { 
+                          borderColor: '#4F46E5',
+                          bgcolor: 'rgba(99, 102, 241, 0.05)'
+                        }
                       }}
                     >
                       Favorites
