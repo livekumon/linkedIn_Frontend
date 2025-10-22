@@ -32,7 +32,7 @@ const Settings = () => {
 
   useEffect(() => {
     // Load saved settings from localStorage
-    const savedMode = localStorage.getItem('apiMode') || 'production';
+    const savedMode = localStorage.getItem('apiMode') || 'local';
     const savedCustomUrl = localStorage.getItem('customApiUrl') || '';
     setApiMode(savedMode);
     setCustomUrl(savedCustomUrl);
