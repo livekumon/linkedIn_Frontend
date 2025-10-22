@@ -7,9 +7,9 @@ const getApiUrl = () => {
 
   const API_URLS = {
     production: 'https://linkedinautopost-6ppow.ondigitalocean.app/api',
-    local: 'http://localhost:5000/api',
+    local: 'http://localhost:3000/api',
     docker: 'http://localhost:5001/api',
-    custom: customUrl || 'http://localhost:5000/api',
+    custom: customUrl || 'http://localhost:3000/api',
   };
 
   return API_URLS[apiMode] || process.env.REACT_APP_API_URL || API_URLS.production;

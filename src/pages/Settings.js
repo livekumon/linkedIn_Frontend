@@ -20,7 +20,7 @@ import MainLayout from '../components/Layout/MainLayout';
 
 const API_URLS = {
   production: 'https://linkedinautopost-6ppow.ondigitalocean.app/api',
-  local: 'http://localhost:5000/api',
+  local: 'http://localhost:3000/api',
   docker: 'http://localhost:5001/api',
 };
 
@@ -278,7 +278,7 @@ const Settings = () => {
             <Typography variant="body2" color="text.secondary" component="div">
               <ul style={{ margin: 0, paddingLeft: 20 }}>
                 <li>Changes will take effect after refreshing the page</li>
-                <li>Local development requires the backend running on port 5000 (npm run dev)</li>
+                <li>Local development requires the backend running on port 3000 (npm run dev)</li>
                 <li>Docker requires backend running in Docker container on port 5001</li>
                 <li>Production URL connects to the deployed DigitalOcean instance</li>
                 <li>Custom URLs should include the full path including /api</li>
