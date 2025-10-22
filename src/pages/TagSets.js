@@ -228,38 +228,43 @@ const TagSets = () => {
 
   return (
     <MainLayout>
-      <Container maxWidth="xl" sx={{ py: 4 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
-          <Box>
-            <Typography variant="h4" fontWeight={700} gutterBottom>
-              Hashtags & Mentions
-            </Typography>
-            <Typography variant="body1" color="text.secondary">
-              Create reusable sets of hashtags and user mentions for your posts
-            </Typography>
-          </Box>
-          <Button
-            variant="contained"
-            startIcon={<Add />}
-            onClick={() => handleOpenDialog()}
-            disabled={!hasPro}
-          >
-            Create Tag Set
-          </Button>
+      <Container maxWidth="xl" sx={{ py: { xs: 2, sm: 4 }, px: { xs: 1, sm: 2 } }}>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', mb: 3 }}>
+          <Tooltip title="Create Tag Set">
+            <span>
+              <IconButton
+                color="primary"
+                onClick={() => handleOpenDialog()}
+                disabled={!hasPro}
+                sx={{
+                  bgcolor: hasPro ? 'primary.main' : 'action.disabledBackground',
+                  color: 'white',
+                  '&:hover': {
+                    bgcolor: hasPro ? 'primary.dark' : 'action.disabledBackground',
+                  },
+                  '&.Mui-disabled': {
+                    bgcolor: 'action.disabledBackground',
+                    color: 'action.disabled',
+                  }
+                }}
+              >
+                <Add />
+              </IconButton>
+            </span>
+          </Tooltip>
         </Box>
 
         {!hasPro && (
           <Alert 
             severity="info" 
-            icon={<Info />}
             action={
               <Button color="inherit" size="small" onClick={() => navigate('/subscriptions')}>
-                Upgrade to Pro
+                Upgrade
               </Button>
             }
-            sx={{ mb: 2 }}
+            sx={{ mb: 2, fontSize: { xs: '0.875rem', sm: '0.95rem' } }}
           >
-            <strong>Hashtags & Mentions</strong> are a Pro feature. Upgrade to create reusable tag sets that can be quickly added to your posts.
+            Pro feature. Upgrade to create tag sets.
           </Alert>
         )}
 
@@ -271,117 +276,140 @@ const TagSets = () => {
             <CircularProgress />
           </Box>
         ) : tagSets.length > 0 ? (
-          <Grid container spacing={3}>
+          <Grid container spacing={{ xs: 1.5, sm: 2 }}>
             {tagSets.map((tagSet) => (
-              <Grid size={{ xs: 12, md: 6, lg: 4 }} key={tagSet._id}>
-                <Card sx={{ 
-                  borderRadius: 2, 
-                  border: '1px solid', 
-                  borderColor: tagSet.isDefault ? 'primary.main' : 'divider',
-                  height: '100%',
-                  bgcolor: tagSet.isDefault ? 'primary.lighter' : 'background.paper'
-                }}>
-                  <CardContent>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
-                      <Box sx={{ flex: 1 }}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
-                          <Typography variant="h6" fontWeight={600}>
-                            {tagSet.name}
-                          </Typography>
-                          {tagSet.isDefault && (
-                            <Chip label="Default" size="small" color="primary" />
-                          )}
-                        </Box>
-                        {tagSet.description && (
-                          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                            {tagSet.description}
-                          </Typography>
-                        )}
+              <Grid size={{ xs: 12, sm: 6, md: 4 }} key={tagSet._id}>
+                <Card 
+                  variant="outlined"
+                  sx={{ 
+                    borderRadius: 1, 
+                    borderColor: tagSet.isDefault ? 'primary.main' : 'divider',
+                    height: '100%',
+                    bgcolor: tagSet.isDefault ? 'action.selected' : 'background.paper'
+                  }}
+                >
+                  <CardContent sx={{ p: { xs: 1.5, sm: 2 } }}>
+                    {/* Header */}
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1.5 }}>
+                      <Box sx={{ flex: 1, minWidth: 0 }}>
+                        <Typography variant="subtitle1" fontWeight={600} sx={{ fontSize: { xs: '0.95rem', sm: '1rem' } }}>
+                          {tagSet.name}
+                          {tagSet.isDefault && ' ★'}
+                        </Typography>
                       </Box>
                       <Box sx={{ display: 'flex', gap: 0.5 }}>
-                        <Tooltip title={tagSet.isDefault ? "Already default" : "Set as default"}>
-                          <span>
-                            <IconButton
-                              size="small"
-                              onClick={() => handleSetDefault(tagSet._id)}
-                              disabled={tagSet.isDefault}
-                            >
-                              {tagSet.isDefault ? <Star color="primary" /> : <StarBorder />}
-                            </IconButton>
-                          </span>
-                        </Tooltip>
-                        <IconButton size="small" onClick={() => handleOpenDialog(tagSet)}>
+                        <IconButton
+                          size="small"
+                          onClick={() => handleSetDefault(tagSet._id)}
+                          disabled={tagSet.isDefault}
+                          sx={{ 
+                            p: { xs: 0.75, sm: 0.5 },
+                            minWidth: { xs: 36, sm: 'auto' },
+                            minHeight: { xs: 36, sm: 'auto' },
+                          }}
+                        >
+                          {tagSet.isDefault ? <Star fontSize="small" color="primary" /> : <StarBorder fontSize="small" />}
+                        </IconButton>
+                        <IconButton 
+                          size="small" 
+                          onClick={() => handleOpenDialog(tagSet)}
+                          sx={{ 
+                            p: { xs: 0.75, sm: 0.5 },
+                            minWidth: { xs: 36, sm: 'auto' },
+                            minHeight: { xs: 36, sm: 'auto' },
+                          }}
+                        >
                           <Edit fontSize="small" />
                         </IconButton>
-                        <IconButton size="small" onClick={() => handleDelete(tagSet._id)} color="error">
+                        <IconButton 
+                          size="small" 
+                          onClick={() => handleDelete(tagSet._id)} 
+                          color="error"
+                          sx={{ 
+                            p: { xs: 0.75, sm: 0.5 },
+                            minWidth: { xs: 36, sm: 'auto' },
+                            minHeight: { xs: 36, sm: 'auto' },
+                          }}
+                        >
                           <Delete fontSize="small" />
                         </IconButton>
                       </Box>
                     </Box>
 
-                    <Divider sx={{ mb: 2 }} />
-
-                    {/* Hashtags */}
+                    {/* Tags Display */}
                     {tagSet.hashtags && tagSet.hashtags.length > 0 && (
-                      <Box sx={{ mb: 2 }}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 1 }}>
-                          <Tag sx={{ fontSize: 16, color: 'primary.main' }} />
-                          <Typography variant="caption" fontWeight={600} color="text.secondary">
-                            Hashtags ({tagSet.hashtags.length})
-                          </Typography>
-                        </Box>
+                      <Box sx={{ mb: 1.5 }}>
+                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5, fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>
+                          {tagSet.hashtags.length} hashtags
+                        </Typography>
                         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                          {tagSet.hashtags.map((tag, idx) => (
-                            <Chip key={idx} label={tag} size="small" color="primary" variant="outlined" />
+                          {tagSet.hashtags.slice(0, 5).map((tag, idx) => (
+                            <Chip
+                              key={idx}
+                              label={tag}
+                              size="small"
+                              sx={{ height: 20, fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
+                            />
                           ))}
+                          {tagSet.hashtags.length > 5 && (
+                            <Chip
+                              label={`+${tagSet.hashtags.length - 5}`}
+                              size="small"
+                              variant="outlined"
+                              sx={{ height: 20, fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
+                            />
+                          )}
                         </Box>
                       </Box>
                     )}
 
-                    {/* Mentions */}
+                    {/* Mentions Display */}
                     {tagSet.mentions && tagSet.mentions.length > 0 && (
-                      <Box sx={{ mb: 2 }}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 1 }}>
-                          <AlternateEmail sx={{ fontSize: 16, color: 'secondary.main' }} />
-                          <Typography variant="caption" fontWeight={600} color="text.secondary">
-                            Mentions ({tagSet.mentions.length})
-                          </Typography>
-                        </Box>
+                      <Box sx={{ mb: 1.5 }}>
+                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5, fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>
+                          {tagSet.mentions.length} mentions
+                        </Typography>
                         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                          {tagSet.mentions.map((mention, idx) => (
-                            <Chip key={idx} label={mention} size="small" color="secondary" variant="outlined" />
+                          {tagSet.mentions.slice(0, 3).map((mention, idx) => (
+                            <Chip
+                              key={idx}
+                              label={mention}
+                              size="small"
+                              sx={{ height: 20, fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
+                            />
                           ))}
+                          {tagSet.mentions.length > 3 && (
+                            <Chip
+                              label={`+${tagSet.mentions.length - 3}`}
+                              size="small"
+                              variant="outlined"
+                              sx={{ height: 20, fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
+                            />
+                          )}
                         </Box>
                       </Box>
                     )}
 
-                    {/* Usage Stats */}
-                    <Box sx={{ mt: 2, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
-                      <Typography variant="caption" color="text.secondary">
-                        Used {tagSet.usageCount || 0} times
-                        {tagSet.lastUsedAt && ` • Last used ${new Date(tagSet.lastUsedAt).toLocaleDateString()}`}
-                      </Typography>
-                    </Box>
+                    {/* Footer */}
+                    <Divider sx={{ my: 1 }} />
+                    <Typography variant="caption" color="text.secondary" sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}>
+                      {tagSet.usageCount || 0} uses • {new Date(tagSet.createdAt).toLocaleDateString()}
+                    </Typography>
                   </CardContent>
                 </Card>
               </Grid>
             ))}
           </Grid>
         ) : (
-          <Paper sx={{ p: 6, textAlign: 'center', bgcolor: 'background.default' }}>
-            <Tag sx={{ fontSize: 64, color: 'text.secondary', mb: 2 }} />
-            <Typography variant="h6" gutterBottom>
-              No Tag Sets Yet
+          <Box sx={{ p: { xs: 4, sm: 6 }, textAlign: 'center' }}>
+            <Tag sx={{ fontSize: 48, color: 'text.disabled', mb: 1.5 }} />
+            <Typography variant="body2" color="text.secondary">
+              {hasPro 
+                ? 'No tag sets yet. Create one to get started.'
+                : 'Upgrade to Pro to create tag sets.'
+              }
             </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-              Create your first tag set to organize hashtags and mentions
-            </Typography>
-            {hasPro && (
-              <Button variant="contained" startIcon={<Add />} onClick={() => handleOpenDialog()}>
-                Create Your First Tag Set
-              </Button>
-            )}
-          </Paper>
+          </Box>
         )}
 
         {/* Create/Edit Dialog */}
