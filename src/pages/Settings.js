@@ -31,8 +31,13 @@ const Settings = () => {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    // Determine default based on environment
+    const isLocalhost = window.location.hostname === 'localhost' || 
+      window.location.hostname === '127.0.0.1';
+    const defaultMode = isLocalhost ? 'local' : 'production';
+    
     // Load saved settings from localStorage
-    const savedMode = localStorage.getItem('apiMode') || 'local';
+    const savedMode = localStorage.getItem('apiMode') || defaultMode;
     const savedCustomUrl = localStorage.getItem('customApiUrl') || '';
     setApiMode(savedMode);
     setCustomUrl(savedCustomUrl);
@@ -278,9 +283,10 @@ const Settings = () => {
             <Typography variant="body2" color="text.secondary" component="div">
               <ul style={{ margin: 0, paddingLeft: 20 }}>
                 <li>Changes will take effect after refreshing the page</li>
+                <li>When running on localhost, defaults to Local (port 3000)</li>
+                <li>When deployed to production domain, defaults to Production</li>
                 <li>Local development requires the backend running on port 3000 (npm run dev)</li>
                 <li>Docker requires backend running in Docker container on port 5001</li>
-                <li>Production URL connects to the deployed DigitalOcean instance</li>
                 <li>Custom URLs should include the full path including /api</li>
               </ul>
             </Typography>

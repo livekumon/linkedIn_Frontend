@@ -2,7 +2,12 @@ import axios from 'axios';
 
 // Get API URL from localStorage settings or environment variable
 const getApiUrl = () => {
-  const apiMode = localStorage.getItem('apiMode') || 'local';
+  // Determine default based on environment
+  const isLocalhost = typeof window !== 'undefined' && 
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+  
+  const defaultMode = isLocalhost ? 'local' : 'production';
+  const apiMode = localStorage.getItem('apiMode') || defaultMode;
   const customUrl = localStorage.getItem('customApiUrl');
 
   const API_URLS = {
