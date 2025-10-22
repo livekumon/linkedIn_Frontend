@@ -8,6 +8,7 @@ const getApiUrl = () => {
   const API_URLS = {
     production: 'https://linkedinautopost-6ppow.ondigitalocean.app/api',
     local: 'http://localhost:5000/api',
+    docker: 'http://localhost:5001/api',
     custom: customUrl || 'http://localhost:5000/api',
   };
 

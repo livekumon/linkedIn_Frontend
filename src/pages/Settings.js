@@ -21,6 +21,7 @@ import MainLayout from '../components/Layout/MainLayout';
 const API_URLS = {
   production: 'https://linkedinautopost-6ppow.ondigitalocean.app/api',
   local: 'http://localhost:5000/api',
+  docker: 'http://localhost:5001/api',
 };
 
 const Settings = () => {
@@ -177,6 +178,30 @@ const Settings = () => {
                     sx={{
                       cursor: 'pointer',
                       border: 2,
+                      borderColor: apiMode === 'docker' ? 'primary.main' : 'divider',
+                      bgcolor: apiMode === 'docker' ? 'rgba(0, 119, 181, 0.05)' : 'transparent',
+                      transition: 'all 0.3s ease',
+                    }}
+                    onClick={() => setApiMode('docker')}
+                  >
+                    <CardContent sx={{ display: 'flex', alignItems: 'center' }}>
+                      <Radio value="docker" />
+                      <Box sx={{ flex: 1 }}>
+                        <Typography variant="body1" fontWeight={600}>
+                          Docker (Local)
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          {API_URLS.docker}
+                        </Typography>
+                      </Box>
+                    </CardContent>
+                  </Card>
+
+                  <Card
+                    variant="outlined"
+                    sx={{
+                      cursor: 'pointer',
+                      border: 2,
                       borderColor: apiMode === 'custom' ? 'primary.main' : 'divider',
                       bgcolor: apiMode === 'custom' ? 'rgba(0, 119, 181, 0.05)' : 'transparent',
                       transition: 'all 0.3s ease',
@@ -253,7 +278,8 @@ const Settings = () => {
             <Typography variant="body2" color="text.secondary" component="div">
               <ul style={{ margin: 0, paddingLeft: 20 }}>
                 <li>Changes will take effect after refreshing the page</li>
-                <li>Local development requires the backend running on port 5001</li>
+                <li>Local development requires the backend running on port 5000 (npm run dev)</li>
+                <li>Docker requires backend running in Docker container on port 5001</li>
                 <li>Production URL connects to the deployed DigitalOcean instance</li>
                 <li>Custom URLs should include the full path including /api</li>
               </ul>
