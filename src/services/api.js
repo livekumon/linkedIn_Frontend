@@ -2,6 +2,16 @@ import axios from 'axios';
 
 // Get API URL from localStorage settings or environment variable
 const getApiUrl = () => {
+  // Check for URL parameter override (highest priority)
+  if (typeof window !== 'undefined') {
+    const urlParams = new URLSearchParams(window.location.search);
+    const forceMode = urlParams.get('api');
+    if (forceMode && ['production', 'local', 'docker'].includes(forceMode)) {
+      localStorage.setItem('apiMode', forceMode);
+      console.log(`🔄 Forced API mode from URL parameter: ${forceMode}`);
+    }
+  }
+  
   // Determine default based on environment
   const isLocalhost = typeof window !== 'undefined' && 
     (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
