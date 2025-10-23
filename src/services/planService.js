@@ -1,17 +1,14 @@
 import api from './api';
 
 export const planAPI = {
-  // Get all available plans
+  // Plans
   getAllPlans: () => api.get('/subscription/plans'),
-  
-  // Get plan by ID
   getPlanById: (id) => api.get(`/subscription/plans/${id}`),
+  getUserPlanInfo: () => api.get('/subscription/user-plan'),
   
-  // Get all features
+  // Features
   getAllFeatures: () => api.get('/subscription/features'),
-  
-  // Get user's current plan and credits
-  getUserPlanInfo: () => api.get('/subscription/user/plan-info'),
+  getFeatureById: (id) => api.get(`/subscription/features/${id}`),
 };
 
 export default planAPI;

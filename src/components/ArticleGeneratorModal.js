@@ -29,6 +29,14 @@ import {
 import { geminiAPI } from '../services/geminiService';
 import { linkedInPostAPI } from '../services/linkedInPostService';
 import { tagSetAPI } from '../services/tagSetService';
+import { ideaAPI } from '../services/ideaService';
+import { 
+  convertUserTimezoneToUTC, 
+  convertUTCToUserTimezone,
+  getUserTimezone,
+  getCurrentTimeInUserTimezone 
+} from '../utils/timezoneUtils';
+import dayjs from 'dayjs';
 
 const ArticleGeneratorModal = ({ open, onClose, idea, onGenerate, onPost, onSchedule }) => {
   const [loading, setLoading] = useState(false);
@@ -41,6 +49,8 @@ const ArticleGeneratorModal = ({ open, onClose, idea, onGenerate, onPost, onSche
   const [loadingVersions, setLoadingVersions] = useState(false);
   const [scheduleDialogOpen, setScheduleDialogOpen] = useState(false);
   const [scheduledDateTime, setScheduledDateTime] = useState('');
+  const [lastScheduledTime, setLastScheduledTime] = useState(null);
+  const [suggestedTime, setSuggestedTime] = useState(null);
   const [includeSources, setIncludeSources] = useState(false);
   const [tagSets, setTagSets] = useState([]);
   const [selectedTagSet, setSelectedTagSet] = useState('');
@@ -189,16 +199,60 @@ const ArticleGeneratorModal = ({ open, onClose, idea, onGenerate, onPost, onSche
     }
   };
 
-  const handleScheduleClick = () => {
-    // Get current date/time for default value in local timezone
-    const now = new Date();
-    now.setMinutes(now.getMinutes() + 30); // Default to 30 minutes from now
-    const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const day = String(now.getDate()).padStart(2, '0');
-    const hours = String(now.getHours()).padStart(2, '0');
-    const minutes = String(now.getMinutes()).padStart(2, '0');
+  const getLastScheduledTime = async () => {
+    try {
+      const response = await ideaAPI.getAllIdeas();
+      const ideas = response.data.data.ideas;
+      
+      // Get all scheduled ideas
+      const scheduledIdeas = ideas.filter(idea => idea.status === 'scheduled' && idea.scheduledFor);
+      if (scheduledIdeas.length === 0) return null;
+      
+      // Sort by scheduledFor and get the last one
+      scheduledIdeas.sort((a, b) => new Date(a.scheduledFor) - new Date(b.scheduledFor));
+      return scheduledIdeas[scheduledIdeas.length - 1].scheduledFor;
+    } catch (err) {
+      console.error('Failed to get last scheduled time:', err);
+      return null;
+    }
+  };
+
+  const getSuggestedScheduleTime = (lastTime) => {
+    const userTimezone = getUserTimezone();
+    
+    if (!lastTime) {
+      // No scheduled posts, suggest current time + 1 hour
+      return getCurrentTimeInUserTimezone(userTimezone).add(1, 'hour');
+    }
+    
+    // Get the last scheduled time and add 24 hours
+    const lastTimeInUserTz = convertUTCToUserTimezone(lastTime, userTimezone);
+    return lastTimeInUserTz.add(24, 'hour');
+  };
+
+  const handleScheduleClick = async () => {
+    // Get last scheduled time
+    const lastTime = await getLastScheduledTime();
+    const userTimezone = getUserTimezone();
+    
+    if (lastTime) {
+      setLastScheduledTime(convertUTCToUserTimezone(lastTime, userTimezone));
+    } else {
+      setLastScheduledTime(null);
+    }
+    
+    // Get suggested time
+    const suggested = getSuggestedScheduleTime(lastTime);
+    setSuggestedTime(suggested);
+    
+    // Format suggested time for datetime-local input
+    const year = suggested.year();
+    const month = String(suggested.month() + 1).padStart(2, '0');
+    const day = String(suggested.date()).padStart(2, '0');
+    const hours = String(suggested.hour()).padStart(2, '0');
+    const minutes = String(suggested.minute()).padStart(2, '0');
     const defaultDateTime = `${year}-${month}-${day}T${hours}:${minutes}`;
+    
     setScheduledDateTime(defaultDateTime);
     setScheduleDialogOpen(true);
   };
@@ -208,7 +262,11 @@ const ArticleGeneratorModal = ({ open, onClose, idea, onGenerate, onPost, onSche
       try {
         setScheduleDialogOpen(false);
         setLoading(true);
-        await linkedInPostAPI.scheduleArticle(selectedVersion._id, scheduledDateTime);
+        
+        // Convert user's timezone to UTC before sending to backend
+        const utcTime = convertUserTimezoneToUTC(scheduledDateTime, getUserTimezone());
+        
+        await linkedInPostAPI.scheduleArticle(selectedVersion._id, utcTime);
         await onSchedule(article, selectedVersion);
         // Small delay to allow status update to be visible
         setTimeout(() => {
@@ -531,6 +589,50 @@ const ArticleGeneratorModal = ({ open, onClose, idea, onGenerate, onPost, onSche
       >
         <DialogTitle sx={{ p: { xs: 2, sm: 3 } }}>Schedule Post</DialogTitle>
         <DialogContent sx={{ p: { xs: 2, sm: 3 } }}>
+          {/* Smart Scheduling Suggestion */}
+          {suggestedTime && (
+            <Alert 
+              severity="info" 
+              sx={{ mb: 2 }}
+              action={
+                lastScheduledTime && (
+                  <Button 
+                    size="small" 
+                    onClick={() => {
+                      const year = suggestedTime.year();
+                      const month = String(suggestedTime.month() + 1).padStart(2, '0');
+                      const day = String(suggestedTime.date()).padStart(2, '0');
+                      const hours = String(suggestedTime.hour()).padStart(2, '0');
+                      const minutes = String(suggestedTime.minute()).padStart(2, '0');
+                      setScheduledDateTime(`${year}-${month}-${day}T${hours}:${minutes}`);
+                    }}
+                    sx={{ whiteSpace: 'nowrap' }}
+                  >
+                    Use This
+                  </Button>
+                )
+              }
+            >
+              <Typography variant="body2" fontWeight={500} gutterBottom>
+                Smart Suggestion
+              </Typography>
+              {lastScheduledTime ? (
+                <>
+                  <Typography variant="body2" sx={{ fontSize: '0.875rem' }}>
+                    Last scheduled post: <strong>{lastScheduledTime.format('MMM D, h:mm A')}</strong>
+                  </Typography>
+                  <Typography variant="body2" sx={{ fontSize: '0.875rem' }}>
+                    Suggested time (24h later): <strong>{suggestedTime.format('MMM D, h:mm A')}</strong>
+                  </Typography>
+                </>
+              ) : (
+                <Typography variant="body2" sx={{ fontSize: '0.875rem' }}>
+                  No scheduled posts yet. Suggested time: <strong>{suggestedTime.format('MMM D, h:mm A')}</strong>
+                </Typography>
+              )}
+            </Alert>
+          )}
+          
           <TextField
             fullWidth
             label="Date & Time"
@@ -552,6 +654,7 @@ const ArticleGeneratorModal = ({ open, onClose, idea, onGenerate, onPost, onSche
                 return `${year}-${month}-${day}T${hours}:${minutes}`;
               })()
             }}
+            helperText={`Time zone: ${getUserTimezone()}`}
             sx={{ mt: 1 }}
           />
         </DialogContent>

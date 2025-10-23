@@ -13,7 +13,9 @@ import Subscriptions from './pages/Subscriptions';
 import LinkedInConnections from './pages/LinkedInConnections';
 import CreditHistory from './pages/CreditHistory';
 import TagSets from './pages/TagSets';
-import Home from './pages/Marketing/Home';
+import ScheduledPosts from './pages/ScheduledPosts';
+import CalendarView from './pages/CalendarView';
+import Referrals from './pages/Referrals';
 import ProtectedRoute from './components/ProtectedRoute';
 
 function App() {
@@ -25,8 +27,7 @@ function App() {
           <Router>
             <Routes>
               {/* Marketing Routes */}
-              <Route path="/" element={<Home />} />
-              <Route path="/marketing" element={<Home />} />
+              <Route path="/" element={<Navigate to="/login" replace />} />
               
               {/* Auth Routes */}
               <Route path="/login" element={<Login />} />
@@ -92,6 +93,30 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <LinkedInConnections />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/scheduled-posts"
+                element={
+                  <ProtectedRoute>
+                    <ScheduledPosts />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/calendar"
+                element={
+                  <ProtectedRoute>
+                    <CalendarView />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/referrals"
+                element={
+                  <ProtectedRoute>
+                    <Referrals />
                   </ProtectedRoute>
                 }
               />

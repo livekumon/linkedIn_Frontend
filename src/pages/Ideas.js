@@ -18,6 +18,10 @@ import {
   ListItemText,
   Button,
   Grid,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
 } from '@mui/material';
 import {
   LightbulbOutlined,
@@ -33,10 +37,20 @@ import {
   Save,
   FilterList,
 } from '@mui/icons-material';
+import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import dayjs from 'dayjs';
 import { ideaAPI } from '../services/ideaService';
 import { geminiAPI } from '../services/geminiService';
 import MainLayout from '../components/Layout/MainLayout';
 import ArticleGeneratorModal from '../components/ArticleGeneratorModal';
+import { 
+  convertUTCToUserTimezone, 
+  convertUserTimezoneToUTC, 
+  formatTimeLocale,
+  getCurrentTimeInUserTimezone 
+} from '../utils/timezoneUtils';
 
 const Ideas = () => {
   const [ideas, setIdeas] = useState([]);
@@ -54,9 +68,28 @@ const Ideas = () => {
   const [filterMenuAnchorEl, setFilterMenuAnchorEl] = useState(null);
   const [statusMenuAnchorEl, setStatusMenuAnchorEl] = useState(null);
   const [selectedIdeaForStatus, setSelectedIdeaForStatus] = useState(null);
+  const [scheduleDialogOpen, setScheduleDialogOpen] = useState(false);
+  const [selectedIdeaForSchedule, setSelectedIdeaForSchedule] = useState(null);
+  const [scheduledDateTime, setScheduledDateTime] = useState(null);
+  const [lastScheduledTime, setLastScheduledTime] = useState(null);
+  const [suggestedTime, setSuggestedTime] = useState(null);
+  const [userTimezone, setUserTimezone] = useState(() => {
+    return localStorage.getItem('userTimezone') || Intl.DateTimeFormat().resolvedOptions().timeZone;
+  });
 
   useEffect(() => {
     fetchIdeas();
+  }, []);
+
+  useEffect(() => {
+    // Listen for timezone changes
+    const handleTimezoneChange = () => {
+      const newTimezone = localStorage.getItem('userTimezone') || Intl.DateTimeFormat().resolvedOptions().timeZone;
+      setUserTimezone(newTimezone);
+    };
+
+    window.addEventListener('timezonechange', handleTimezoneChange);
+    return () => window.removeEventListener('timezonechange', handleTimezoneChange);
   }, []);
 
   const fetchIdeas = async () => {
@@ -135,6 +168,92 @@ const Ideas = () => {
       setError('Failed to update status');
     } finally {
       handleStatusMenuClose();
+    }
+  };
+
+  const getLastScheduledTime = () => {
+    // Get all scheduled ideas and find the latest one
+    const scheduledIdeas = allIdeas.filter(idea => idea.status === 'scheduled' && idea.scheduledFor);
+    if (scheduledIdeas.length === 0) return null;
+    
+    // Sort by scheduledFor and get the last one
+    scheduledIdeas.sort((a, b) => new Date(a.scheduledFor) - new Date(b.scheduledFor));
+    return scheduledIdeas[scheduledIdeas.length - 1].scheduledFor;
+  };
+
+  const getSuggestedScheduleTime = () => {
+    const lastTime = getLastScheduledTime();
+    
+    if (!lastTime) {
+      // No scheduled posts, suggest current time + 1 hour
+      return getCurrentTimeInUserTimezone(userTimezone).add(1, 'hour');
+    }
+    
+    // Get the last scheduled time and add 24 hours
+    const lastTimeInUserTz = convertUTCToUserTimezone(lastTime, userTimezone);
+    return lastTimeInUserTz.add(24, 'hour');
+  };
+
+  const handleScheduleClick = (event, idea) => {
+    event.stopPropagation();
+    setSelectedIdeaForSchedule(idea);
+    
+    // Get last scheduled time and suggestion
+    const lastTime = getLastScheduledTime();
+    if (lastTime) {
+      setLastScheduledTime(convertUTCToUserTimezone(lastTime, userTimezone));
+    } else {
+      setLastScheduledTime(null);
+    }
+    
+    const suggested = getSuggestedScheduleTime();
+    setSuggestedTime(suggested);
+    
+    // Convert UTC time from database to user's timezone for display
+    // Use suggestion as default if this is a new schedule
+    const timeInUserTz = idea.scheduledFor 
+      ? convertUTCToUserTimezone(idea.scheduledFor, userTimezone)
+      : suggested;
+    
+    console.log('Opening schedule dialog:');
+    console.log('- Idea scheduledFor (UTC):', idea.scheduledFor);
+    console.log('- User timezone:', userTimezone);
+    console.log('- Suggested time:', suggested.format());
+    console.log('- Setting time to:', timeInUserTz.format());
+    
+    setScheduledDateTime(timeInUserTz);
+    setScheduleDialogOpen(true);
+  };
+
+  const handleScheduleDialogClose = () => {
+    setScheduleDialogOpen(false);
+    setSelectedIdeaForSchedule(null);
+    setScheduledDateTime(null);
+  };
+
+  const handleScheduleSave = async () => {
+    if (!selectedIdeaForSchedule || !scheduledDateTime) return;
+    
+    try {
+      // Convert user's timezone to UTC before saving to database
+      const utcTime = convertUserTimezoneToUTC(scheduledDateTime, userTimezone);
+      
+      console.log('Scheduled DateTime (user TZ):', scheduledDateTime.format());
+      console.log('User Timezone:', userTimezone);
+      console.log('Converted to UTC:', utcTime);
+      
+      await ideaAPI.updateIdea(selectedIdeaForSchedule._id, { 
+        scheduledFor: utcTime,
+        status: 'scheduled'
+      });
+      setSuccess('Schedule updated successfully');
+      await fetchIdeas();
+      setTimeout(() => setSuccess(''), 3000);
+    } catch (err) {
+      console.error('Schedule save error:', err);
+      setError('Failed to update schedule');
+    } finally {
+      handleScheduleDialogClose();
     }
   };
 
@@ -229,14 +348,6 @@ const Ideas = () => {
   const handleGenerateArticle = async (idea) => {
     setSelectedIdea(idea);
     setArticleModalOpen(true);
-    
-    // Update idea status to ai_generated
-    try {
-      await ideaAPI.updateIdea(idea._id, { status: 'ai_generated' });
-      fetchIdeas();
-    } catch (err) {
-      console.error('Failed to update status:', err);
-    }
   };
 
   const handleGenerateArticleAPI = async (ideaId, tone = 'default', regenerate = false, includeSources = false) => {
@@ -487,22 +598,42 @@ const Ideas = () => {
                         <>
                           {/* Header Row */}
                           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1.5 }}>
-                            <Chip 
-                              label={idea.status === 'ai_generated' ? 'AI' : idea.status} 
-                              size="small"
-                              onClick={(e) => handleStatusMenuOpen(e, idea)}
-                              color={
-                                idea.status === 'posted' ? 'success' : 
-                                idea.status === 'scheduled' ? 'primary' : 
-                                idea.status === 'ai_generated' ? 'warning' : 
-                                'default'
-                              }
-                              sx={{ 
-                                fontSize: '0.7rem',
-                                height: 22,
-                                cursor: 'pointer',
-                              }}
-                            />
+                            <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap', alignItems: 'center' }}>
+                              <Chip 
+                                label={idea.status === 'ai_generated' ? 'AI' : idea.status} 
+                                size="small"
+                                onClick={(e) => handleStatusMenuOpen(e, idea)}
+                                color={
+                                  idea.status === 'posted' ? 'success' : 
+                                  idea.status === 'scheduled' ? 'primary' : 
+                                  idea.status === 'ai_generated' ? 'warning' : 
+                                  'default'
+                                }
+                                sx={{ 
+                                  fontSize: '0.7rem',
+                                  height: 22,
+                                  cursor: 'pointer',
+                                }}
+                              />
+                              {idea.status === 'scheduled' && idea.scheduledFor && (
+                                <Chip
+                                  icon={<Schedule sx={{ fontSize: '0.8rem !important' }} />}
+                                  label={formatTimeLocale(idea.scheduledFor, userTimezone)}
+                                  size="small"
+                                  onClick={(e) => handleScheduleClick(e, idea)}
+                                  color="primary"
+                                  variant="outlined"
+                                  sx={{ 
+                                    fontSize: '0.65rem',
+                                    height: 22,
+                                    cursor: 'pointer',
+                                    '& .MuiChip-icon': {
+                                      fontSize: '0.8rem',
+                                    }
+                                  }}
+                                />
+                              )}
+                            </Box>
                             <Box sx={{ display: 'flex', gap: 0.5 }}>
                               <IconButton
                                 size="small"
@@ -634,6 +765,94 @@ const Ideas = () => {
           </MenuItem>
         ))}
       </Menu>
+
+      {/* Schedule Date/Time Edit Dialog */}
+      <Dialog 
+        open={scheduleDialogOpen} 
+        onClose={handleScheduleDialogClose}
+        maxWidth="xs"
+        fullWidth
+      >
+        <DialogTitle>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Schedule color="primary" />
+            <Typography variant="h6">Edit Schedule</Typography>
+          </Box>
+        </DialogTitle>
+        <DialogContent sx={{ pt: 3 }}>
+          {/* Smart Scheduling Suggestion */}
+          {suggestedTime && (
+            <Alert 
+              severity="info" 
+              sx={{ mb: 3 }}
+              action={
+                lastScheduledTime && (
+                  <Button 
+                    size="small" 
+                    onClick={() => setScheduledDateTime(suggestedTime)}
+                    sx={{ whiteSpace: 'nowrap' }}
+                  >
+                    Use This
+                  </Button>
+                )
+              }
+            >
+              <Typography variant="body2" fontWeight={500} gutterBottom>
+                Smart Suggestion
+              </Typography>
+              {lastScheduledTime ? (
+                <>
+                  <Typography variant="body2" sx={{ fontSize: '0.875rem' }}>
+                    Last scheduled post: <strong>{lastScheduledTime.format('MMM D, h:mm A')}</strong>
+                  </Typography>
+                  <Typography variant="body2" sx={{ fontSize: '0.875rem' }}>
+                    Suggested time (24h later): <strong>{suggestedTime.format('MMM D, h:mm A')}</strong>
+                  </Typography>
+                </>
+              ) : (
+                <Typography variant="body2" sx={{ fontSize: '0.875rem' }}>
+                  No scheduled posts yet. Suggested time: <strong>{suggestedTime.format('MMM D, h:mm A')}</strong>
+                </Typography>
+              )}
+            </Alert>
+          )}
+          
+          <LocalizationProvider dateAdapter={AdapterDayjs}>
+            <DateTimePicker
+              label="Scheduled Date & Time"
+              value={scheduledDateTime}
+              onChange={(newValue) => {
+                console.log('DateTimePicker onChange:', newValue?.format());
+                setScheduledDateTime(newValue);
+              }}
+              slotProps={{
+                textField: {
+                  fullWidth: true,
+                  variant: 'outlined',
+                  helperText: `Time zone: ${userTimezone}`,
+                }
+              }}
+              minDateTime={getCurrentTimeInUserTimezone(userTimezone)}
+            />
+          </LocalizationProvider>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button 
+            onClick={handleScheduleDialogClose}
+            color="inherit"
+          >
+            Cancel
+          </Button>
+          <Button 
+            onClick={handleScheduleSave}
+            variant="contained"
+            disabled={!scheduledDateTime}
+            startIcon={<Save />}
+          >
+            Save
+          </Button>
+        </DialogActions>
+      </Dialog>
     </MainLayout>
   );
 };
